@@ -13,7 +13,7 @@
 \definecolor{SlideText}{HTML}{203044}
 \definecolor{SlideAccent}{HTML}{116968}
 \hypersetup{
-    pdftitle={Agent测试时计算扩展},
+    pdftitle={大语言模型的测试时计算扩展},
     pdfstartview=Fit,
     colorlinks=true,urlcolor=SlideAccent,linkcolor=SlideAccent
 }
@@ -60,9 +60,9 @@
 \renewcommand{\arraystretch}{1.4}
 
 \thispagestyle{empty}
-\pdfbookmark[0]{Agent测试时计算扩展}{cover}
+\pdfbookmark[0]{大语言模型的测试时计算扩展}{cover}
 \vspace*{18mm}
-{\color{SlideHeading}\bfseries\fontsize{49}{59}\selectfont Agent测试时计算扩展\par}
+{\color{SlideHeading}\bfseries\fontsize{49}{59}\selectfont 大语言模型的测试时计算扩展\par}
 \vspace{8mm}
 {\color{SlideAccent}\bfseries\fontsize{24}{31}\selectfont 相关论文\par}
 \begin{enumerate}
@@ -134,35 +134,35 @@ C_i(k)=1-(1-p_i)^k.
 
 \slidetitle{数据集平均 coverage 的经验拟合}
 
-平均 coverage 随采样数变化，可用 \mbox{exponentiated power law} 拟合。
+设 $\bar C(k)$ 是每题独立采样 $k$ 次后，至少命中一个正确答案的平均概率。论文先对 $-\log\bar C(k)$ 拟合幂律，再取指数得到覆盖率公式。
 
 \[
-\begin{gathered}
-\bar C(k)\approx 1-\exp(-a k^b),\\
-a>0,\quad 0<b<1.
-\end{gathered}
+-\log \bar C(k)\approx a k^{-b}
+\quad\Longleftrightarrow\quad
+\bar C(k)\approx \exp(-a k^{-b}),
+\qquad a,b>0.
 \]
 
-\begin{itemize}
-    \item $\bar C(k)$\quad 数据集上的平均 coverage。
-    \item $a$\quad 与模型和任务总体难度相关的尺度参数。
-    \item $b$\quad 控制 scaling 速度的指数。
-    \item $k$\quad 推理采样预算。
-\end{itemize}
+$a$ 是尺度系数，$b$ 是衰减指数。按这个拟合式，采样次数翻倍时，$-\log\bar C(k)$ 变为原来的 $2^{-b}$。
 
 \slidetitle{为什么对问题取平均后会出现幂律？}
 
-单题 coverage 按 $1-(1-p_i)^k$ 指数饱和。许多模型偶尔才能解出的难题在 $p_i$ 接近零的位置形成长尾。
+\textbf{单题失败率。} 一道题的单次成功率是 $p$，独立试 $k$ 次都失败的概率是 $(1-p)^k$。当 $k$ 很大、$p$ 在 $1/k$ 量级或更小时，可以用 $e^{-kp}$ 近似。
 
-若单次成功概率在 $p\rightarrow0$ 附近具有密度
+\textbf{整套题的平均失败率。} 容易的题失败率很快变小。采样足够多时，剩下的失败主要来自 $p$ 接近零的难题。若 $p$ 在零附近的密度满足 $f(p)\sim A p^{b-1}$（$A,b>0$），则
 \[
-f(p)\propto p^{\alpha-1},
+1-\bar C(k)=\int_{0}^{1}(1-p)^k f(p)\,dp
+\sim A\int_{0}^{\infty} e^{-kp}p^{b-1}\,dp
+= a k^{-b},\qquad a=A\Gamma(b).
 \]
-其中 $\alpha$ 是靠近零点的长尾指数，则数据集平均失败率近似为
+
+换元 $u=kp$ 后，积分中提出 $k^{-b}$，剩下的是常数。
+
+\textbf{回到覆盖率。} 当 $\bar C(k)$ 接近 1 时，$-\log\bar C(k)\sim 1-\bar C(k)$。因此
 \[
-1-\bar C(k)=\mathbb{E}_{p}[(1-p)^k]
-\approx\int_{0}^{\infty} e^{-kp}p^{\alpha-1}\,dp
-\propto k^{-\alpha}.
+-\log\bar C(k)\sim a k^{-b}
+\qquad\Longrightarrow\qquad
+\bar C(k)\approx \exp(-a k^{-b})\quad (k\ \text{很大}).
 \]
 
 \slidetitle{长尾决定采样收益何时饱和}
