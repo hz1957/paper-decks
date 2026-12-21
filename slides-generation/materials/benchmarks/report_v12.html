@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>RetroNova Benchmark Report</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif;
+         margin: 2rem auto; max-width: 1000px; color: #222; }
+  h1,h2,h3 { color: #1a3a5c; }
+  .card { background:#f7f9fb; border:1px solid #e0e6ec; border-radius:8px;
+          padding:1rem 1.5rem; margin-bottom:1.25rem; }
+  table.t { border-collapse: collapse; width:100%; margin: 0.5rem 0 1.5rem; }
+  table.t th, table.t td { border:1px solid #d8dee6; padding:6px 10px;
+          text-align:right; font-variant-numeric: tabular-nums; }
+  table.t th { background:#eef2f7; }
+  table.t tr:first-child th { text-align:center; }
+  table.t td:first-child, table.t th:first-child { text-align:left; }
+</style>
+</head>
+<body>
+<h1>RetroNova Benchmark 评估报告</h1>
+<h2>Benchmark: (all)</h2><table class='t'><thead><tr><th>benchmark</th><th>model</th><th>run</th><th>Top-1</th><th>Top-3</th><th>Top-5</th><th>Top-10</th><th>MRR</th><th>solved</th><th>fail</th></tr></thead><tbody><tr><td>tier1 · reactions (hard)</td><td>retrochimera</td><td>20261204</td><td>44.2%</td><td>56.8%</td><td>63.2%</td><td>70.5%</td><td>0.517</td><td>89.5%</td><td>10.5%</td></tr>
+<tr><td>tier1 · reactions (hard)</td><td>web</td><td>20261203</td><td>41.1%</td><td>54.7%</td><td>57.9%</td><td>64.2%</td><td>0.490</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier1 · reactions (hard)</td><td>rxngraph</td><td>20261204</td><td>38.9%</td><td>44.2%</td><td>44.2%</td><td>45.3%</td><td>0.416</td><td>98.9%</td><td>1.1%</td></tr>
+<tr><td>tier1 · reactions (hard)</td><td>retroreasoner</td><td>20261208</td><td>33.7%</td><td>44.2%</td><td>45.3%</td><td>46.3%</td><td>0.389</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier1 · reactions (hard)</td><td>aizynfinder</td><td>20261204</td><td>29.5%</td><td>34.7%</td><td>37.9%</td><td>40.0%</td><td>0.329</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier1 · reactions (hard)</td><td>rsgpt</td><td>20261204</td><td>24.2%</td><td>33.7%</td><td>38.9%</td><td>43.2%</td><td>0.306</td><td>97.9%</td><td>2.1%</td></tr>
+<tr><td>tier2 · reactions (intermediate)</td><td>web</td><td>20261203</td><td>30.8%</td><td>50.0%</td><td>59.0%</td><td>66.7%</td><td>0.428</td><td>97.4%</td><td>2.6%</td></tr>
+<tr><td>tier2 · reactions (intermediate)</td><td>retrochimera</td><td>20261204</td><td>29.5%</td><td>42.3%</td><td>46.2%</td><td>57.7%</td><td>0.375</td><td>70.5%</td><td>29.5%</td></tr>
+<tr><td>tier2 · reactions (intermediate)</td><td>retroreasoner</td><td>20261208</td><td>21.8%</td><td>33.3%</td><td>33.3%</td><td>33.3%</td><td>0.265</td><td>98.7%</td><td>1.3%</td></tr>
+<tr><td>tier2 · reactions (intermediate)</td><td>rsgpt</td><td>20261204</td><td>19.2%</td><td>33.3%</td><td>41.0%</td><td>42.3%</td><td>0.280</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier2 · reactions (intermediate)</td><td>aizynfinder</td><td>20261204</td><td>16.7%</td><td>21.8%</td><td>21.8%</td><td>21.8%</td><td>0.190</td><td>97.4%</td><td>2.6%</td></tr>
+<tr><td>tier2 · reactions (intermediate)</td><td>rxngraph</td><td>20261204</td><td>16.7%</td><td>25.6%</td><td>29.5%</td><td>30.8%</td><td>0.221</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0a · anchor (simple)</td><td>retrochimera</td><td>20261204</td><td>12.0%</td><td>12.0%</td><td>12.0%</td><td>12.0%</td><td>0.120</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0a · anchor (simple)</td><td>aizynfinder</td><td>20261204</td><td>0.0%</td><td>4.0%</td><td>4.0%</td><td>4.0%</td><td>0.020</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0a · anchor (simple)</td><td>rsgpt</td><td>20261204</td><td>0.0%</td><td>4.0%</td><td>4.0%</td><td>4.0%</td><td>0.013</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0a · anchor (simple)</td><td>rxngraph</td><td>20261204</td><td>0.0%</td><td>4.0%</td><td>4.0%</td><td>4.0%</td><td>0.020</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0b · reactions (simple)</td><td>retrochimera</td><td>20261204</td><td>63.5%</td><td>73.0%</td><td>76.0%</td><td>77.3%</td><td>0.689</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0b · reactions (simple)</td><td>rxngraph</td><td>20261204</td><td>58.4%</td><td>62.2%</td><td>62.7%</td><td>62.7%</td><td>0.604</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0b · reactions (simple)</td><td>retroreasoner</td><td>20261208</td><td>52.4%</td><td>56.2%</td><td>57.1%</td><td>57.1%</td><td>0.544</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0b · reactions (simple)</td><td>web</td><td>20261202</td><td>51.1%</td><td>65.7%</td><td>67.4%</td><td>68.2%</td><td>0.585</td><td>99.6%</td><td>0.4%</td></tr>
+<tr><td>tier0b · reactions (simple)</td><td>rsgpt</td><td>20261204</td><td>34.8%</td><td>43.8%</td><td>46.4%</td><td>47.6%</td><td>0.398</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0b · reactions (simple)</td><td>web</td><td>20261202</td><td>20.0%</td><td>20.0%</td><td>20.0%</td><td>20.0%</td><td>0.200</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0b · reactions (simple)</td><td>aizynfinder</td><td>20261204</td><td>19.7%</td><td>20.2%</td><td>20.2%</td><td>20.2%</td><td>0.199</td><td>59.7%</td><td>40.3%</td></tr>
+<tr><td>tier0b · reactions (simple)</td><td>web</td><td>20261202</td><td>0.0%</td><td>0.0%</td><td>0.0%</td><td>0.0%</td><td>0.000</td><td>0.0%</td><td>100.0%</td></tr>
+<tr><td>tier0a · anchor (simple)</td><td>retrochimera</td><td>20261215</td><td>12.0%</td><td>12.0%</td><td>12.0%</td><td>12.0%</td><td>0.120</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0a · anchor (simple)</td><td>rxngraph</td><td>20261215</td><td>4.0%</td><td>4.0%</td><td>8.0%</td><td>8.0%</td><td>0.050</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0a · anchor (simple)</td><td>aizynfinder</td><td>20261215</td><td>0.0%</td><td>4.0%</td><td>4.0%</td><td>4.0%</td><td>0.020</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0a · anchor (simple)</td><td>retroreasoner</td><td>20261215</td><td>0.0%</td><td>4.0%</td><td>4.0%</td><td>4.0%</td><td>0.020</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0a · anchor (simple)</td><td>rsgpt</td><td>20261215</td><td>0.0%</td><td>4.0%</td><td>4.0%</td><td>4.0%</td><td>0.013</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0b · reactions (simple)</td><td>retrochimera</td><td>20261215</td><td>63.5%</td><td>73.0%</td><td>76.0%</td><td>77.3%</td><td>0.689</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0b · reactions (simple)</td><td>rxngraph</td><td>20261215</td><td>57.1%</td><td>59.7%</td><td>60.1%</td><td>60.1%</td><td>0.585</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0b · reactions (simple)</td><td>retroreasoner</td><td>20261215</td><td>52.8%</td><td>57.1%</td><td>57.5%</td><td>57.5%</td><td>0.548</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0b · reactions (simple)</td><td>rsgpt</td><td>20261215</td><td>34.8%</td><td>43.8%</td><td>46.4%</td><td>47.6%</td><td>0.398</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier0b · reactions (simple)</td><td>aizynfinder</td><td>20261215</td><td>27.9%</td><td>30.5%</td><td>30.5%</td><td>30.9%</td><td>0.291</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier1 · reactions (hard)</td><td>retrochimera</td><td>20261215</td><td>50.0%</td><td>62.5%</td><td>68.8%</td><td>76.0%</td><td>0.578</td><td>95.8%</td><td>4.2%</td></tr>
+<tr><td>tier1 · reactions (hard)</td><td>retrochimera</td><td>20261215</td><td>44.8%</td><td>58.3%</td><td>64.6%</td><td>71.9%</td><td>0.527</td><td>88.5%</td><td>11.5%</td></tr>
+<tr><td>tier1 · reactions (hard)</td><td>rxngraph</td><td>20261215</td><td>40.6%</td><td>44.8%</td><td>44.8%</td><td>45.8%</td><td>0.427</td><td>99.0%</td><td>1.0%</td></tr>
+<tr><td>tier1 · reactions (hard)</td><td>retroreasoner</td><td>20261215</td><td>36.5%</td><td>44.8%</td><td>45.8%</td><td>45.8%</td><td>0.404</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier1 · reactions (hard)</td><td>aizynfinder</td><td>20261215</td><td>29.2%</td><td>37.5%</td><td>38.5%</td><td>42.7%</td><td>0.333</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier1 · reactions (hard)</td><td>rsgpt</td><td>20261215</td><td>24.0%</td><td>33.3%</td><td>38.5%</td><td>42.7%</td><td>0.303</td><td>97.9%</td><td>2.1%</td></tr>
+<tr><td>tier2 · reactions (intermediate)</td><td>retrochimera</td><td>20261215</td><td>51.4%</td><td>66.7%</td><td>69.4%</td><td>80.6%</td><td>0.602</td><td>91.7%</td><td>8.3%</td></tr>
+<tr><td>tier2 · reactions (intermediate)</td><td>retrochimera</td><td>20261215</td><td>40.3%</td><td>55.6%</td><td>58.3%</td><td>66.7%</td><td>0.485</td><td>76.4%</td><td>23.6%</td></tr>
+<tr><td>tier2 · reactions (intermediate)</td><td>rsgpt</td><td>20261215</td><td>29.2%</td><td>40.3%</td><td>45.8%</td><td>45.8%</td><td>0.357</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier2 · reactions (intermediate)</td><td>retroreasoner</td><td>20261215</td><td>26.4%</td><td>31.9%</td><td>34.7%</td><td>37.5%</td><td>0.300</td><td>98.6%</td><td>1.4%</td></tr>
+<tr><td>tier2 · reactions (intermediate)</td><td>aizynfinder</td><td>20261215</td><td>23.6%</td><td>26.4%</td><td>26.4%</td><td>26.4%</td><td>0.251</td><td>100.0%</td><td>0.0%</td></tr>
+<tr><td>tier2 · reactions (intermediate)</td><td>rxngraph</td><td>20261215</td><td>22.2%</td><td>31.9%</td><td>36.1%</td><td>37.5%</td><td>0.282</td><td>100.0%</td><td>0.0%</td></tr></tbody></table>
+</body>
+</html>
