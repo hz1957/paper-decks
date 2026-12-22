@@ -2124,63 +2124,152 @@ def build_09(prs_in=None, page_num=9):
 
 
 def build_00(prs_in=None, page_num=4):
-    """一、试用期目标（直接呈现《员工试用期目标设定表格》内容，纯表格风格）"""
+    """一、试用期目标（对照《员工试用期目标设定表格》，轻样式表格 + 真实完成度分色标记）"""
     prs, slide = new_deck(page_num=page_num, prs=prs_in)
     set_title(slide, "一、", "试用期目标")
 
-    add_textbox(slide, 0.60, 0.78, 12.16, 0.22,
-                [[("考核周期：2026.10.6 – 2027.4.6   ｜   岗位：高级 AI 工程师（HKRI-AI）   ｜   内容来源：《员工试用期目标设定表格》",
-                   dict(size=8.5, color=GREY))]],
-                margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
+    BORDER = "CBD4E6"
+    GREEN = "008A50"
+    GREEN_INK = "0E6240"
 
-    rows = [
-        ["工作模块", "KPI 结果考核 / 应知项", "重点工作考核（履责承诺）/ 应会项"],
-        [
-            "1. 电解液逆合成\n平台、评测基准与\n文献工作流",
-            "• 逆合成平台与规划：掌握 AiZynthFinder / RetroChimera / RetroReasoner 等逆合成与正反应模型原理、适用场景及优缺点；理解多维评估排序（排名融合、化学合理性、正反应验证、可合成性初筛）及 Agent 闭环（规划-执行-验证-反思）与 Tool Calling 协同逻辑。\n"
-            "• 评测基准与评估：熟悉期刊/专利/工业路线反应 SMILES 规范与条件字段，掌握基准清洗质检标准，掌握 Top-K 命中率、正反应回环准确率等多维评估及微调策略方法论。\n"
-            "• 文献工作流：理解面向实验合成步骤与后处理工艺（淬灭、萃取、干燥、蒸馏、纯化）的文献 RAG / Agentic RAG 设计方法。",
-            "• 逆合成平台与规划：① 完成 ≥3 种主流逆合成及正反应模型复现、内化测试与标准化 API 服务部署，针对电解液 OOD 问题开展领域适配（SFT/RL）；② 开发融合文献检索与多模型预测的排序引擎及可合成性初筛，结合用户反馈迭代排序与人类偏好微调并支持 Web 平台使用；③ 设计并落地 LLM 逆合成 Agent 方案，打通多模型、正反应验证与文献调用及迭代修正端到端闭环。\n"
-            "• 基准评测：① 构建并质检规模 ≥400 条反应的电解液基准数据集（覆盖期刊/专利/工业路线）及可视化前端；② 搭建自动化评测流水线实现常态化回归测试与量化追踪。\n"
-            "• 文献工作流：参与搭建文献 Agentic RAG 实验合成工作流，支持从路径规划到实验操作及后处理推荐。",
-        ],
-        [
-            "2. 电解液分子\n生成与多目标优化",
-            "• 掌握化学分子生成式表征（SMILES、SAFE 片段表示）及主流生成与优化范式（SAFE-GPT、MOLLEO、局部搜索、多目标进化优化）的核心机制。\n"
-            "• 掌握化学分子生成专有模型与 LLM 的领域微调（SFT/LoRA）及强化学习（GRPO/DPO）技术路线。",
-            "• 调研并跑通 ≥2 种分子生成与编辑模型及推理时扩展框架（如 MOLLEO、C-MORAL），完成面向电解液溶剂与添加剂的领域微调（SFT/LoRA）或强化学习（RL/GRPO）实验。\n"
-            "• 协同团队完成电解液体系分子生成与局部搜索验证，评估可合成性及目标性质，支撑候选分子推荐。",
-        ],
-        [
-            "3. 其他辅助工作",
-            "• 持续跟进大模型推理时扩展与 Agent 最新架构，合理迁移至落地项目并定期组会技术分享。\n"
-            "• 理解化学实验部门业务痛点，掌握将实验需求拆解为 AI 算法问题与工程方案的方法，沉淀跨学科协作经验。",
-            "• 在 ≥2 个团队相关项目中提供技术支持（代码迁移、重构、自动化评测开发等）。\n"
-            "• 与化学实验部门常态化对接，及时解决平台使用与研发中的具体问题，提升 AI 工具在干湿闭环场景中的落地价值。",
-        ],
+    # 顶栏信息 + 状态图例 (y=0.74..0.98)
+    add_textbox(slide, 0.60, 0.75, 6.80, 0.22,
+                [[("考核周期：2026.10.6 – 2027.4.6   ｜   岗位：高级 AI 工程师（HKRI-AI）",
+                   dict(size=8.4, color=GREY))]],
+                margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
+    add_textbox(slide, 7.40, 0.75, 5.36, 0.22, [[
+        ("● 已完成/已落地   ", dict(size=8.2, bold=True, color=GREEN)),
+        ("● 已出方案（待执行）   ", dict(size=8.2, bold=True, color=BLUE)),
+        ("○ 后续展开/暂不考虑", dict(size=8.2, color=GREY)),
+    ]], margins=(0, 0, 0, 0), align=PP_ALIGN.RIGHT)
+
+    headers = ["工作模块", "KPI 结果考核 / 应知项", "重点工作考核（履责承诺）/ 应会项"]
+    col_widths = [1.58, 4.90, 5.68]
+    row_heights = [0.34, 2.02, 0.88, 0.84]
+
+    # 创建基础表格后进行精细分段落与边框/填充样式设定
+    gf = slide.shapes.add_table(4, 3, Inches(0.60), Inches(1.02),
+                                Inches(sum(col_widths)), Inches(sum(row_heights)))
+    tbl = gf.table
+    tbl.first_row = False
+    tbl.horz_banding = False
+    tblPr = tbl._tbl.tblPr
+    for sid in tblPr.findall(qn("a:tableStyleId")):
+        tblPr.remove(sid)
+    for j, w in enumerate(col_widths):
+        tbl.columns[j].width = Inches(w)
+    for i, h in enumerate(row_heights):
+        tbl.rows[i].height = Inches(h)
+
+    # 表头
+    for j, htxt in enumerate(headers):
+        cell = tbl.cell(0, j)
+        cell.fill.solid()
+        cell.fill.fore_color.rgb = RGBColor.from_string(LIGHT)
+        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+        cell.margin_left, cell.margin_right = Inches(0.08), Inches(0.06)
+        fill_tf(cell.text_frame, [[(htxt, dict(size=8.9, bold=True, color=BLUE))]],
+                margins=(0.08, 0.02, 0.06, 0.02), align=PP_ALIGN.LEFT)
+        _set_cell_border(cell, "T", BORDER, 0.75)
+        _set_cell_border(cell, "B", BLUE, 1.50)
+        _set_cell_border(cell, "L", BORDER if j == 0 else RULE, 0.75 if j == 0 else 0.50)
+        _set_cell_border(cell, "R", BORDER if j == 2 else RULE, 0.75 if j == 2 else 0.50)
+
+    # 表体结构化内容（用列表段落支持同一单元格内按条分色）
+    body_data = [
+        # Row 1: 逆合成核心模块
+        (
+            [
+                [("1. 电解液逆合成\n平台、评测基准与\n文献工作流", dict(size=8.6, bold=True, color=NAVY))],
+                [("主线已落地", dict(size=7.4, bold=True, color=GREEN))],
+            ],
+            [
+                [("[已完成] ", dict(size=7.9, bold=True, color=GREEN)),
+                 ("逆合成平台与规划：掌握 AiZynthFinder / RetroChimera / RetroReasoner 等模型原理与优缺点；理解多维评估排序（融合、化学合理性、正反应验证、可合成性初筛）与 Agent 闭环协同逻辑。",
+                  dict(size=7.9, color=GREEN_INK))],
+                [("[已完成] ", dict(size=7.9, bold=True, color=GREEN)),
+                 ("评测基准与评估：熟悉期刊/专利/工业反应 SMILES 规范与条件字段，掌握基准清洗质检标准、Top-K 命中与回环准确率等多维评估及微调策略方法论。",
+                  dict(size=7.9, color=GREEN_INK))],
+                [("[暂不考虑] ", dict(size=7.9, bold=True, color=GREY)),
+                 ("文献工作流：面向实验步骤及后处理工艺（淬灭/萃取/干燥/蒸馏/纯化）的文献 RAG 设计方法。",
+                  dict(size=7.9, color=GREY))],
+            ],
+            [
+                [("[已完成] ", dict(size=7.9, bold=True, color=GREEN)),
+                 ("① 评估择优引入 RetroChimera 主力，完成正反应 Chemformer 替换（提速 ~1000×）；",
+                  dict(size=7.9, color=GREEN_INK)),
+                 ("[方案完成] ", dict(size=7.9, bold=True, color=BLUE)),
+                 ("RetroReasoner 领域后训练方案（SFT/RL）已设计，待执行。", dict(size=7.9, color=NAVY))],
+                [("[已完成] ", dict(size=7.9, bold=True, color=GREEN)),
+                 ("② 开发融合排序引擎（来源 θ + 路线特征 φ + 原因掩码），已完成 Level 1–3 代码实现并支撑文献置顶与偏好校准。",
+                  dict(size=7.9, color=GREEN_INK))],
+                [("[方案完成] ", dict(size=7.9, bold=True, color=BLUE)),
+                 ("③ 完成基于 LLM 的逆合成 Agent 架构与闭环验证方案设计，待工程落地。", dict(size=7.9, color=NAVY))],
+                [("[已完成] ", dict(size=7.9, bold=True, color=GREEN)),
+                 ("基准评测：建成零泄露数据集（Tier 1+2 166 唯一反应 + Tier 0 233 条）、benchmark_browser 阅读器与自动化回归流水线。",
+                  dict(size=7.9, color=GREEN_INK))],
+                [("[未展开] ", dict(size=7.9, bold=True, color=GREY)),
+                 ("文献工作流：文献 Agentic RAG 实验合成与后处理推荐工作流。", dict(size=7.9, color=GREY))],
+            ],
+        ),
+        # Row 2: 分子生成
+        (
+            [
+                [("2. 电解液分子\n生成与多目标优化", dict(size=8.6, bold=True, color=NAVY))],
+                [("调研已开展", dict(size=7.4, bold=True, color=BLUE))],
+            ],
+            [
+                [("[已掌握] ", dict(size=7.9, bold=True, color=GREEN)),
+                 ("掌握生成式表征（SMILES、SAFE）及 MolLEO 等主流生成优化范式核心机制；",
+                  dict(size=7.9, color=GREEN_INK)),
+                 ("专有模型与 LLM 的领域微调（SFT/LoRA）及强化学习（GRPO/DPO）路线待深化实践。",
+                  dict(size=7.9, color=INK))],
+            ],
+            [
+                [("[已调研对比] ", dict(size=7.9, bold=True, color=GREEN)),
+                 ("完成代表分子生成模型（MOLLEO / C-MORAL）调研与对比测试；",
+                  dict(size=7.9, color=GREEN_INK)),
+                 ("[待展开] ", dict(size=7.9, bold=True, color=GREY)),
+                 ("面向电解液溶剂与添加剂的 SFT/RL 微调实验及协同分子筛选留待后续。", dict(size=7.9, color=GREY))],
+            ],
+        ),
+        # Row 3: 其他辅助工作
+        (
+            [
+                [("3. 其他辅助工作", dict(size=8.6, bold=True, color=NAVY))],
+                [("常态化推进", dict(size=7.4, bold=True, color=GREEN))],
+            ],
+            [
+                [("[已完成] ", dict(size=7.9, bold=True, color=GREEN)),
+                 ("持续跟进大模型推理时扩展与 Agent 最新架构，完成 2 次组会分享（含 39 页论文精读 PDF）。",
+                  dict(size=7.9, color=GREEN_INK))],
+                [("[进行中] ", dict(size=7.9, bold=True, color=BLUE)),
+                 ("理解化学实验痛点，沉淀将实验需求转化为 AI 算法与工程方案的跨学科协作经验。",
+                  dict(size=7.9, color=INK))],
+            ],
+            [
+                [("[已完成] ", dict(size=7.9, bold=True, color=GREEN)),
+                 ("为团队评测基准、自动化回归、排序模型实现及选型项目提供开发支撑；",
+                  dict(size=7.9, color=GREEN_INK)),
+                 ("[进行中] ", dict(size=7.9, bold=True, color=BLUE)),
+                 ("常态化对接化学实验部门痛点与干湿闭环需求。", dict(size=7.9, color=INK))],
+            ],
+        ),
     ]
 
-    tbl = add_table(slide, 0.60, 1.04, [1.56, 4.92, 5.68], rows,
-                    [0.34, 1.56, 0.86, 0.80],
-                    font_size=8.1, header_size=9.0, highlight_rows=(),
-                    col_align=[PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT],
-                    body_bold_cols=(0,))
-    for ri in range(1, 4):
-        c0 = tbl.table.cell(ri, 0)
-        c0.vertical_anchor = MSO_ANCHOR.TOP
-        c0.margin_top = Inches(0.09)
-        for p in c0.text_frame.paragraphs:
-            for r in p.runs:
-                style_run(r, size=8.5, bold=True, color=NAVY)
-        for ci in (1, 2):
-            cell = tbl.table.cell(ri, ci)
-            cell.vertical_anchor = MSO_ANCHOR.TOP
-            cell.margin_top = Inches(0.08)
-            cell.margin_bottom = Inches(0.06)
-            for p in cell.text_frame.paragraphs:
-                p.line_spacing = 1.08
-                for r in p.runs:
-                    style_run(r, size=8.1, bold=False, color=INK)
+    for r_idx, row_cols in enumerate(body_data, start=1):
+        row_bg = "FFFFFF" if r_idx % 2 == 1 else "F8FAFF"
+        for c_idx, paras in enumerate(row_cols):
+            cell = tbl.cell(r_idx, c_idx)
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = RGBColor.from_string(LIGHT if c_idx == 0 else row_bg)
+            fill_tf(cell.text_frame, paras, anchor=MSO_ANCHOR.TOP,
+                    margins=(0.08, 0.07, 0.07, 0.06), align=PP_ALIGN.LEFT,
+                    line_spacing=1.08, space_after=2.5)
+            _set_cell_border(cell, "T", RULE, 0.60)
+            _set_cell_border(cell, "B", BORDER if r_idx == 3 else RULE, 0.85 if r_idx == 3 else 0.60)
+            _set_cell_border(cell, "L", BORDER if c_idx == 0 else RULE, 0.75 if c_idx == 0 else 0.50)
+            _set_cell_border(cell, "R", BORDER if c_idx == 2 else RULE, 0.75 if c_idx == 2 else 0.50)
 
     _finish_slide(prs, prs_in, "00_试用期目标.pptx")
 
