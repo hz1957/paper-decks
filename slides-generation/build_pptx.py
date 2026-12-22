@@ -249,107 +249,197 @@ def new_deck(layout_name="标题与内容", page_num=1):
 
 # ---------------------------------------------------------------- page 01
 def build_01():
-    prs, slide = new_deck()
+    prs, slide = new_deck(page_num=1)
     set_title(slide, "二、", "核心工作与成果 – 平台总览")
 
-    # 结论条
-    bar = add_box(slide, 0.60, 1.05, 12.16, 0.50, fill=LIGHT, radius=0.14)
-    fill_tf(bar.text_frame, [
-        [("围绕 RetroNova 智能体工作流，负责评测基准搭建、五模型评估与择优引入、领域后训练方案、正向验证选型及融合排序；同时独立探索自主规划逆合成 Agent 与分子生成方向。",
-          dict(size=10.5, bold=True, color=BLUE))],
-    ], margins=(0.14, 0.04, 0.14, 0.04), align=PP_ALIGN.LEFT, line_spacing=1.05)
+    BORDER = "CBD4E6"
 
-    # A 标题行
-    add_textbox(slide, 0.60, 1.70, 6.0, 0.24,
-                [[("A  RetroNova 智能体工作流", dict(size=11.5, bold=True, color=BLUE))]],
+    # 结论条 (y=0.98..1.38)
+    bar = add_box(slide, 0.60, 0.98, 12.16, 0.40, fill=LIGHT, radius=0.14)
+    fill_tf(bar.text_frame, [[
+        ("围绕 RetroNova 智能体工作流，负责评测基准搭建、五模型评估择优、领域后训练方案、正向验证选型与融合排序；同时探索自主规划 Agent 与分子生成。",
+         dict(size=10.1, bold=True, color=BLUE)),
+    ]], margins=(0.14, 0.03, 0.14, 0.03), align=PP_ALIGN.LEFT, line_spacing=1.05)
+
+    # ================= 上半区 A: 左→右 发散召回 → 清洗扩展 → 验证收敛 架构图 =================
+    add_textbox(slide, 0.60, 1.44, 4.00, 0.24,
+                [[("A  RetroNova 智能体工作流", dict(size=11.0, bold=True, color=BLUE))]],
                 margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
-    add_textbox(slide, 6.00, 1.70, 6.76, 0.24,
-                [[("浅蓝框 = 我直接评估、选型或优化的环节 · 白框 = 通用工程与评测对齐环节", dict(size=8.5, color=GREY))]],
+    add_textbox(slide, 5.40, 1.46, 7.36, 0.20,
+                [[("浅蓝框 = 我重点评估、选型或优化的环节   ·   白框 = 通用工程与评测对齐环节", dict(size=8.0, color=GREY))]],
                 margins=(0, 0, 0, 0), align=PP_ALIGN.RIGHT)
 
-    # 平台工作流 8 节点
-    node_w, gap, x0 = 2.56, 0.64, 0.60
-    xs = [x0 + i * (node_w + gap) for i in range(4)]
-    row1_y, row2_y, node_h = 1.98, 2.98, 0.72
-    # (title, sub, highlighted)
-    row1 = [
-        ("目标分子", "电解液目标分子输入", False),
-        ("多模型并行召回", "RetroChimera / RetroReasoner / RXNGraphormer / RSGPT / AiZynthFinder", True),
-        ("规范化去重合并", "格式统一 · 合法性校验 · 原子守恒 · 去重", False),
-        ("文献融合", "文献路线并入候选池 · 保留来源标记", False),
-    ]
-    row2 = [
-        ("前驱物过滤 / 展开 / 可购性增强", "底物库 · 商业可购与合规校验 · 多步展开", False),
-        ("正向验证", "单步正反应 round-trip 校验 · FlowER → Chemformer", True),
-        ("多维评分与融合排序", "来源 θ + 路线特征 φ + 偏好学习 · 文献置顶", True),
-        ("排序输出", "Top-K 候选路线 + 评价依据", False),
-    ]
-    for row, y in ((row1, row1_y), (row2, row2_y)):
-        for i, (title, sub, hi) in enumerate(row):
-            fill_c = LIGHT if hi else "FFFFFF"
-            line_c = BLUE if hi else "CBD4E6"
-            line_w = 1.0 if hi else 0.75
-            b = add_box(slide, xs[i], y, node_w, node_h, fill=fill_c, line=line_c, line_w=line_w, radius=0.10)
-            fill_tf(b.text_frame, [
-                [(title, dict(size=10, bold=True, color=BLUE if hi else INK))],
-                [(sub, dict(size=7.5, bold=False, color=GREY))],
-            ], margins=(0.07, 0.03, 0.07, 0.03), align=PP_ALIGN.CENTER, line_spacing=1.0, space_after=2)
-    # 行内箭头
-    for y in (row1_y + node_h / 2, row2_y + node_h / 2):
-        for i in range(3):
-            add_arrow(slide, xs[i] + node_w + 0.06, y, xs[i + 1] - 0.06, y)
-    # 换行连接：行1 末 → 行2 首
-    mid_y = (row1_y + node_h + row2_y) / 2
-    add_arrow(slide, xs[3] + node_w / 2, row1_y + node_h, xs[3] + node_w / 2, mid_y, head=False)
-    add_arrow(slide, xs[3] + node_w / 2, mid_y, xs[0] + node_w / 2, mid_y, head=False)
-    add_arrow(slide, xs[0] + node_w / 2, mid_y, xs[0] + node_w / 2, row2_y - 0.02)
+    # 1216 x 186 SVG: 左输入 -> 1分5扇出 + 文献旁路 -> 汇聚去重与前驱物展开 -> ★正向验证 -> ★融合排序 -> Top-K输出
+    flow_svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1216 186">
+      <!-- 阶段浅底分区提示 -->
+      <rect x="0" y="0" width="356" height="186" rx="10" fill="#F8FAFF" stroke="#E3E7F0" stroke-width="0.9"/>
+      <text x="12" y="15" font-size="8.0" font-weight="bold" fill="#5D76B8" font-family="Microsoft YaHei">01 输入与多源发散召回</text>
+      <rect x="366" y="0" width="374" height="186" rx="10" fill="#FFFFFF" stroke="#E3E7F0" stroke-width="0.9"/>
+      <text x="378" y="15" font-size="8.0" font-weight="bold" fill="#595959" font-family="Microsoft YaHei">02 规范汇聚与前驱体扩展</text>
+      <rect x="750" y="0" width="466" height="186" rx="10" fill="#F8FAFF" stroke="#CBD4E6" stroke-width="0.9"/>
+      <text x="762" y="15" font-size="8.0" font-weight="bold" fill="#0028AA" font-family="Microsoft YaHei">03 校验筛选与融合排序收敛</text>
 
-    # 下半区：左 2x2（B 平台工作流内核心工作） + 右 1x2（C 独立延伸方向）
-    add_textbox(slide, 0.60, 3.92, 7.86, 0.24,
-                [[("B  平台工作流内核心工作", dict(size=11.5, bold=True, color=BLUE))]],
+      <!-- ① 目标分子输入 (x=12..106, y=64..128) -->
+      <rect x="12" y="64" width="94" height="64" rx="8" fill="#FFFFFF" stroke="#CBD4E6" stroke-width="1.2"/>
+      <polygon points="59,74 66,78 66,86 59,90 52,86 52,78" fill="#F1F3FD" stroke="#0028AA" stroke-width="1.3"/>
+      <text x="59" y="106" font-size="10.2" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">目标分子</text>
+      <text x="59" y="119" font-size="7.8" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">电解液分子输入</text>
+
+      <!-- 1 分 5 扇出与文献旁路弧线 -->
+      <path d="M 106 96 C 128 96, 128 48, 152 48" fill="none" stroke="#0028AA" stroke-width="1.6"/>
+      <path d="M 106 96 C 128 96, 128 70, 152 70" fill="none" stroke="#0028AA" stroke-width="1.6"/>
+      <path d="M 106 96 L 152 92" fill="none" stroke="#8FA6DC" stroke-width="1.3"/>
+      <path d="M 106 96 C 128 96, 128 114, 152 114" fill="none" stroke="#8FA6DC" stroke-width="1.3"/>
+      <path d="M 106 96 C 128 96, 128 136, 152 136" fill="none" stroke="#8FA6DC" stroke-width="1.3"/>
+      <path d="M 106 96 C 128 96, 128 164, 152 164" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+
+      <!-- ② 高亮组: 多模型并行召回 (x=152..344, y=22..148) -->
+      <rect x="152" y="22" width="192" height="124" rx="8" fill="#F1F3FD" stroke="#0028AA" stroke-width="1.5"/>
+      <text x="248" y="35" font-size="9.5" font-weight="bold" fill="#0028AA" text-anchor="middle" font-family="Microsoft YaHei">多模型并行召回（5路）</text>
+      <!-- 5 model pills -->
+      <rect x="160" y="40" width="176" height="18" rx="4" fill="#FFFFFF" stroke="#0028AA" stroke-width="1.0"/>
+      <text x="168" y="52.5" font-size="8.4" font-weight="bold" fill="#0028AA" font-family="Arial">RetroChimera</text>
+      <rect x="292" y="42.5" width="38" height="13" rx="3" fill="#0028AA"/>
+      <text x="311" y="51.5" font-size="6.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Microsoft YaHei">主力引入</text>
+
+      <rect x="160" y="61" width="176" height="18" rx="4" fill="#FFFFFF" stroke="#0028AA" stroke-width="1.0"/>
+      <text x="168" y="73.5" font-size="8.4" font-weight="bold" fill="#0028AA" font-family="Arial">RetroReasoner</text>
+      <rect x="292" y="63.5" width="38" height="13" rx="3" fill="#E6ECFA"/>
+      <text x="311" y="72.5" font-size="6.8" font-weight="bold" fill="#0028AA" text-anchor="middle" font-family="Microsoft YaHei">训练底座</text>
+
+      <rect x="160" y="82" width="176" height="18" rx="4" fill="#FFFFFF" stroke="#CBD4E6" stroke-width="0.7"/>
+      <text x="168" y="94.5" font-size="8.3" fill="#334155" font-family="Arial">RXNGraphormer</text>
+
+      <rect x="160" y="103" width="176" height="18" rx="4" fill="#FFFFFF" stroke="#CBD4E6" stroke-width="0.7"/>
+      <text x="168" y="115.5" font-size="8.3" fill="#334155" font-family="Arial">RSGPT</text>
+
+      <rect x="160" y="124" width="176" height="18" rx="4" fill="#FFFFFF" stroke="#CBD4E6" stroke-width="0.7"/>
+      <text x="168" y="136.5" font-size="8.3" fill="#334155" font-family="Arial">AiZynthFinder</text>
+
+      <!-- 文献融合旁路 (x=152..344, y=151..178) -->
+      <rect x="152" y="151" width="192" height="26" rx="6" fill="#FFFFFF" stroke="#CBD4E6" stroke-width="1.0"/>
+      <text x="248" y="162.5" font-size="8.6" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">文献融合</text>
+      <text x="248" y="173" font-size="7.1" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">文献路线并入候选池 · 保留来源标记</text>
+
+      <!-- Converge arrows from Recall + Lit into Dedup -->
+      <path d="M 344 84 C 362 84, 362 96, 378 96" fill="none" stroke="#0028AA" stroke-width="1.8"/>
+      <path d="M 344 164 C 364 164, 364 108, 378 104" fill="none" stroke="#94A3B8" stroke-width="1.4"/>
+      <polygon points="380,96 372,91 372,101" fill="#0028AA"/>
+
+      <!-- ③ 规范化去重合并 (x=380..542, y=54..138) -->
+      <rect x="380" y="54" width="162" height="84" rx="8" fill="#FFFFFF" stroke="#CBD4E6" stroke-width="1.2"/>
+      <text x="461" y="79" font-size="10.2" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">规范化去重合并</text>
+      <text x="461" y="99" font-size="8.0" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">SMILES 格式统一</text>
+      <text x="461" y="113" font-size="8.0" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">合法性校验 · 原子守恒</text>
+      <text x="461" y="127" font-size="8.0" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">跨来源候选路线去重</text>
+
+      <!-- Arrow Dedup -> Precursor -->
+      <line x1="542" y1="96" x2="564" y2="96" stroke="#8FA6DC" stroke-width="1.8"/>
+      <polygon points="566,96 558,91 558,101" fill="#8FA6DC"/>
+
+      <!-- ④ 前驱物过滤/展开/可购性增强 (x=566..730, y=54..138) -->
+      <rect x="566" y="54" width="164" height="84" rx="8" fill="#FFFFFF" stroke="#CBD4E6" stroke-width="1.2"/>
+      <text x="648" y="78" font-size="9.8" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">前驱物过滤 / 展开</text>
+      <text x="648" y="97" font-size="8.0" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">可购性增强 · 底物库</text>
+      <text x="648" y="111" font-size="8.0" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">商业可购与合规校验</text>
+      <text x="648" y="125" font-size="8.0" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">逆合成树多步展开</text>
+
+      <!-- Arrow Precursor -> Forward Validation -->
+      <line x1="730" y1="96" x2="758" y2="96" stroke="#0028AA" stroke-width="1.8"/>
+      <polygon points="760,96 752,91 752,101" fill="#0028AA"/>
+
+      <!-- ⑤ 高亮: 正向验证 (x=760..916, y=42..150) -->
+      <rect x="760" y="42" width="156" height="108" rx="9" fill="#F1F3FD" stroke="#0028AA" stroke-width="1.6"/>
+      <text x="838" y="65" font-size="10.4" font-weight="bold" fill="#0028AA" text-anchor="middle" font-family="Microsoft YaHei">正向验证</text>
+      <text x="838" y="83" font-size="8.0" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">单步正反应 round-trip 校验</text>
+      <rect x="772" y="94" width="132" height="44" rx="6" fill="#FFFFFF" stroke="#8FA6DC" stroke-width="0.9"/>
+      <text x="838" y="111" font-size="8.4" font-weight="bold" fill="#0028AA" text-anchor="middle" font-family="Arial">FlowER → Chemformer</text>
+      <text x="838" y="128" font-size="7.6" fill="#008A50" font-weight="bold" text-anchor="middle" font-family="Microsoft YaHei">提速 ~1000× · 在线可用</text>
+
+      <!-- Arrow Forward -> Ranking -->
+      <line x1="916" y1="96" x2="938" y2="96" stroke="#0028AA" stroke-width="1.8"/>
+      <polygon points="940,96 932,91 932,101" fill="#0028AA"/>
+
+      <!-- ⑥ 高亮: 多维评分与融合排序 (x=940..1102, y=42..150) -->
+      <rect x="940" y="42" width="162" height="108" rx="9" fill="#F1F3FD" stroke="#0028AA" stroke-width="1.6"/>
+      <text x="1021" y="65" font-size="10.4" font-weight="bold" fill="#0028AA" text-anchor="middle" font-family="Microsoft YaHei">多维评分与融合排序</text>
+      <text x="1021" y="83" font-size="8.0" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">来源衰减 + 路线特征 + 偏好</text>
+      <rect x="952" y="94" width="138" height="44" rx="6" fill="#FFFFFF" stroke="#8FA6DC" stroke-width="0.9"/>
+      <text x="1021" y="111" font-size="8.4" font-weight="bold" fill="#0028AA" text-anchor="middle" font-family="Consolas">Σ θ_i(k_i) + w · φ</text>
+      <text x="1021" y="128" font-size="7.6" fill="#001964" font-weight="bold" text-anchor="middle" font-family="Microsoft YaHei">已实现 L1–3 · 文献置顶</text>
+
+      <!-- Arrow Ranking -> Output -->
+      <line x1="1102" y1="96" x2="1122" y2="96" stroke="#001964" stroke-width="2.0"/>
+      <polygon points="1124,96 1116,91 1116,101" fill="#001964"/>
+
+      <!-- ⑦ 排序输出 (x=1124..1206, y=54..138) -->
+      <rect x="1124" y="54" width="82" height="84" rx="8" fill="#001964"/>
+      <circle cx="1146" cy="76" r="3" fill="#6EE7B7"/>
+      <path d="M 1149 76 L 1164 76 M 1164 76 L 1176 68 M 1164 76 L 1176 84" stroke="#6EE7B7" stroke-width="1.6" fill="none"/>
+      <circle cx="1179" cy="68" r="2.5" fill="#FFFFFF"/>
+      <circle cx="1179" cy="84" r="2.5" fill="#FFFFFF"/>
+      <text x="1165" y="106" font-size="10.0" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Microsoft YaHei">排序输出</text>
+      <text x="1165" y="122" font-size="7.5" fill="#D6E8FF" text-anchor="middle" font-family="Arial">Top-K 路线</text>
+    </svg>'''
+    add_svg(slide, flow_svg, "p01_expand_converge", 0.60, 1.70, 12.16, 1.86, scale=280)
+
+    # 评测基准底座横条（直观体现“评测基准覆盖全工作流”）(y=3.62..3.90)
+    base = add_box(slide, 0.60, 3.62, 12.16, 0.28, fill=LIGHT, line=BORDER, line_w=0.6, radius=0.08)
+    fill_tf(base.text_frame, [[
+        ("全链路支撑底座｜自建零泄露电解液评测基准：", dict(size=8.4, bold=True, color=BLUE)),
+        ("统一评估口径与难度分带，持续支撑多模型召回择优、正向验证筛选、融合排序回归与企业指标接入。",
+         dict(size=8.2, bold=False, color=NAVY)),
+    ]], margins=(0.14, 0.01, 0.14, 0.01), align=PP_ALIGN.LEFT)
+
+    # ================= 下半区: 左 B (2x2) + 右 C (1x2) =================
+    add_textbox(slide, 0.60, 4.02, 4.50, 0.22,
+                [[("B  平台工作流内核心工作", dict(size=10.8, bold=True, color=BLUE))]],
                 margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
-    add_textbox(slide, 8.76, 3.92, 4.00, 0.24,
-                [[("C  独立延伸方向", dict(size=11.5, bold=True, color=BLUE))]],
+    add_textbox(slide, 8.80, 4.02, 3.96, 0.22,
+                [[("C  独立延伸方向", dict(size=10.8, bold=True, color=BLUE))]],
                 margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
+    add_textbox(slide, 10.60, 4.04, 2.16, 0.18,
+                [[("跳出固定工作流的探索", dict(size=7.6, color=GREY))]],
+                margins=(0, 0, 0, 0), align=PP_ALIGN.RIGHT)
 
     b_cards = [
-        ("01｜评测基准 · P02", "覆盖工作流全流程",
+        ("01｜评测基准", "覆盖工作流全流程",
          "自建零泄露电解液基准与统一口径；企业指标接入排序特征。"),
-        ("02｜模型评估与择优 · P03", "多模型并行召回 · 正向验证",
+        ("02｜模型评估与择优", "多模型并行召回 · 正向验证",
          "五模型评估择优引入主力；正反应验证 FlowER 换为 Chemformer。"),
-        ("03｜RetroReasoner 后训练 · P04左", "多模型并行召回 · 单步增强",
+        ("03｜RetroReasoner 后训练", "多模型并行召回 · 单步增强",
          "设计电解液领域后训练方案，提升单步 LLM 召回覆盖。"),
-        ("04｜融合排序模型 · P04右", "多维评分与融合排序",
+        ("04｜融合排序模型", "多维评分与融合排序",
          "实现 Level 1–3 融合打分，支撑文献置顶与专家偏好校准。"),
     ]
-    cw_b, gap_bx, ch, gap_y = 3.84, 0.18, 0.94, 0.14
+    cw_b, gap_bx, ch_b, gap_by = 3.90, 0.18, 0.94, 0.12
     for idx, (head, scope, desc) in enumerate(b_cards):
         col, row = idx % 2, idx // 2
         cx = 0.60 + col * (cw_b + gap_bx)
-        cy = 4.22 + row * (ch + gap_y)
-        c = add_box(slide, cx, cy, cw_b, ch, fill=LIGHT2, radius=0.09)
+        cy = 4.30 + row * (ch_b + gap_by)
+        c = add_box(slide, cx, cy, cw_b, ch_b, fill=LIGHT2, line=BORDER, line_w=0.6, radius=0.08)
         fill_tf(c.text_frame, [
-            [(head, dict(size=10, bold=True, color=BLUE))],
-            [(scope, dict(size=8.5, bold=True, color=NAVY))],
-            [(desc, dict(size=8.8, bold=False, color=INK))],
-        ], anchor=MSO_ANCHOR.MIDDLE, margins=(0.14, 0.06, 0.14, 0.06),
-           align=PP_ALIGN.LEFT, line_spacing=1.10, space_after=3)
+            [(head, dict(size=9.5, bold=True, color=BLUE)),
+             ("   " + scope, dict(size=8.0, bold=True, color=NAVY))],
+            [(desc, dict(size=8.4, bold=False, color=INK))],
+        ], anchor=MSO_ANCHOR.MIDDLE, margins=(0.13, 0.05, 0.12, 0.05),
+           align=PP_ALIGN.LEFT, line_spacing=1.12, space_after=3)
 
     c_cards = [
-        ("05｜自主规划逆合成 Agent · P05", "多轮自主规划 · 独立方向",
-         "跳出固定工作流限制，面向多轮断键决策、工具调用与迭代修正。"),
+        ("05｜自主规划逆合成 Agent", "多轮自主规划 · 独立方向",
+         "突破单向流水线约束，面向多轮断键决策、工具调用与过程验证反馈。"),
         ("06｜分子生成", "候选分子设计 · 独立方向",
-         "面向电解液新分子候选结构生成，开展代表模型调研与对比测试。"),
+         "面向电解液新分子候选结构生成，开展代表模型调研与测试对比。"),
     ]
     for row, (head, scope, desc) in enumerate(c_cards):
-        cy = 4.22 + row * (ch + gap_y)
-        c = add_box(slide, 8.76, cy, 4.00, ch, fill="FFFFFF", line=BLUE, line_w=1.0, radius=0.09)
+        cy = 4.30 + row * (ch_b + gap_by)
+        c = add_box(slide, 8.80, cy, 3.96, ch_b, fill="FFFFFF", line=BLUE, line_w=1.0, radius=0.08)
         fill_tf(c.text_frame, [
-            [(head, dict(size=10, bold=True, color=BLUE))],
-            [(scope, dict(size=8.5, bold=True, color=NAVY))],
-            [(desc, dict(size=8.8, bold=False, color=INK))],
-        ], anchor=MSO_ANCHOR.MIDDLE, margins=(0.14, 0.06, 0.14, 0.06),
-           align=PP_ALIGN.LEFT, line_spacing=1.10, space_after=3)
+            [(head, dict(size=9.5, bold=True, color=BLUE)),
+             ("   " + scope, dict(size=8.0, bold=True, color=NAVY))],
+            [(desc, dict(size=8.4, bold=False, color=INK))],
+        ], anchor=MSO_ANCHOR.MIDDLE, margins=(0.13, 0.05, 0.12, 0.05),
+           align=PP_ALIGN.LEFT, line_spacing=1.12, space_after=3)
 
     out = ROOT / "01_平台总览.pptx"
     prs.save(str(out))
@@ -384,67 +474,144 @@ def build_02():
                         margins=(0, 0, 0, 0), align=PP_ALIGN.RIGHT)
 
     # ================= A: 为什么自建 + 设计四原则 (x=0.60, w=4.72) =================
-    sec_hdr(0.60, 1.50, 4.72, "01", "为什么自建与设计四原则")
-    add_box(slide, 0.60, 1.80, 4.72, 0.90, fill=LIGHT2, line=BORDER, line_w=0.6, radius=0.08)
-    why_lines = [
-        [("防记忆虚高：", dict(size=8.0, bold=True, color=BLUE)),
-         ("开源模型多训于 USPTO / ORD，拿公开库做考题测的是记忆", dict(size=7.8, color=INK))],
-        [("领域结构缺失：", dict(size=8.0, bold=True, color=BLUE)),
-         ("公开库偏药物化学，氟代醚 / 磺酸酯 / B·Si·P 电解液极少", dict(size=7.8, color=INK))],
-        [("原集样本不足：", dict(size=8.0, bold=True, color=BLUE)),
-         ("原有内部集仅约 30 条，标准误 ~9%，难以支撑模型选型", dict(size=7.8, color=INK))],
-    ]
-    add_textbox(slide, 0.68, 1.84, 4.56, 0.82, why_lines,
-                anchor=MSO_ANCHOR.MIDDLE, margins=(0.04, 0.02, 0.04, 0.02),
-                align=PP_ALIGN.LEFT, line_spacing=1.12, space_after=2)
+    sec_hdr(0.60, 1.48, 4.72, "01", "为什么自建与设计四原则")
 
+    # 痛点视觉对比 SVG (公开库偏置 vs 样本方差对比)
+    why_svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 472 90">
+      <!-- Left: 公开库偏置 -->
+      <rect x="0" y="0" width="228" height="90" rx="7" fill="#F2F4FD" stroke="#CBD4E6" stroke-width="0.9"/>
+      <text x="12" y="16" font-size="8.4" font-weight="bold" fill="#0028AA" font-family="Microsoft YaHei">公开库（USPTO / ORD）失真</text>
+      <rect x="10" y="23" width="208" height="26" rx="5" fill="#FFFFFF" stroke="#CBD4E6" stroke-width="0.7"/>
+      <text x="18" y="34.5" font-size="7.7" font-weight="bold" fill="#595959" font-family="Microsoft YaHei">偏药物化学 · 模型已训练记忆</text>
+      <text x="18" y="44.5" font-size="7.0" fill="#595959" font-family="Microsoft YaHei">直接评测得到记忆虚高分</text>
+      <rect x="10" y="54" width="208" height="28" rx="5" fill="#E6ECFA" stroke="#8FA6DC" stroke-width="0.8"/>
+      <text x="18" y="66" font-size="7.7" font-weight="bold" fill="#001964" font-family="Microsoft YaHei">电解液特征结构极稀少</text>
+      <text x="18" y="77" font-size="7.0" fill="#0028AA" font-family="Microsoft YaHei">氟代醚 / 磺酸酯 / B·Si·P 几乎空白</text>
+
+      <!-- Right: 样本量与标准误对比 -->
+      <rect x="238" y="0" width="234" height="90" rx="7" fill="#FFFFFF" stroke="#CBD4E6" stroke-width="0.9"/>
+      <text x="250" y="16" font-size="8.4" font-weight="bold" fill="#0028AA" font-family="Microsoft YaHei">样本量对比（消除高方差）</text>
+      <text x="250" y="35" font-size="7.6" fill="#595959" font-family="Microsoft YaHei">原有内部集</text>
+      <rect x="316" y="26" width="32" height="12" rx="3" fill="#CBD4E6"/>
+      <text x="354" y="35" font-size="7.6" font-weight="bold" fill="#595959" font-family="Microsoft YaHei">~30 条（标准误 ~9%）</text>
+      <text x="250" y="61" font-size="7.6" font-weight="bold" fill="#0028AA" font-family="Microsoft YaHei">零泄露主体</text>
+      <rect x="316" y="52" width="136" height="12" rx="3" fill="#0028AA"/>
+      <text x="250" y="78" font-size="7.6" font-weight="bold" fill="#001964" font-family="Microsoft YaHei">166 唯一反应 + 233 校准（稳健选型）</text>
+    </svg>'''
+    add_svg(slide, why_svg, "p02_why_cmp", 0.60, 1.78, 4.72, 0.90, scale=280)
+
+    p_svgs = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0028AA" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 4.5-3 8.2-7 9.5-4-1.3-7-5-7-9.5V6l7-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12l2 2 3.5-3.5"/></svg>',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0028AA" stroke-width="2"><polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></svg>',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0028AA" stroke-width="2"><path stroke-linecap="round" d="M4 19h16M6 19v-4h3v4M11 19v-8h3v8M16 19V7h3v12"/></svg>',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0028AA" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z"/><path stroke-linecap="round" d="M9 9h6M9 13h6M9 17h4"/></svg>',
+    ]
     principles = [
-        ("彻底防泄露", "能力分只来自确定未见过的新题"),
-        ("强领域相关", "只收录电解液特征化学空间"),
-        ("难度分层", "A/B/C/D 四带，避免全员零分"),
-        ("总量克制", "题精而不多，每条均有文献证据"),
+        ("彻底防泄露", "能力分只来自未见过新题"),
+        ("强领域相关", "只收录电解液特征空间"),
+        ("难度分层", "A/B/C/D 四带防全员零分"),
+        ("总量克制", "题精且有真实文献证据"),
     ]
     pw, pgx, ph, pgy = 2.31, 0.10, 0.41, 0.07
     for idx, (pt, pd) in enumerate(principles):
         col, row = idx % 2, idx // 2
         px = 0.60 + col * (pw + pgx)
-        py = 2.76 + row * (ph + pgy)
-        pb = add_box(slide, px, py, pw, ph, fill="FFFFFF", line=BLUE, line_w=0.75, radius=0.10)
-        fill_tf(pb.text_frame, [
-            [(pt, dict(size=8.2, bold=True, color=BLUE))],
-            [(pd, dict(size=7.2, bold=False, color=GREY))],
-        ], anchor=MSO_ANCHOR.MIDDLE, margins=(0.08, 0.02, 0.06, 0.02),
-           align=PP_ALIGN.LEFT, line_spacing=1.0)
+        py = 2.74 + row * (ph + pgy)
+        add_box(slide, px, py, pw, ph, fill="FFFFFF", line=BLUE, line_w=0.75, radius=0.10)
+        add_box(slide, px + 0.07, py + 0.075, 0.26, 0.26, fill=LIGHT, radius=0.14)
+        add_svg(slide, p_svgs[idx], f"p02_pr_{idx}", px + 0.105, py + 0.11, 0.19, 0.19)
+        add_textbox(slide, px + 0.39, py + 0.03, pw - 0.45, 0.35, [
+            [(pt, dict(size=8.1, bold=True, color=BLUE))],
+            [(pd, dict(size=7.0, bold=False, color=GREY))],
+        ], anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT, line_spacing=1.02)
 
-    # ================= B: 数据构成表 (x=5.50, w=7.26) =================
-    sec_hdr(5.50, 1.50, 7.26, "02", "数据构成 · Tier 1 / Tier 2 / Tier 0", "零泄露主体 165 条目 / 168 金步 / 166 唯一反应")
-    b_rows = [
-        ["数据集", "规模", "来源、化学覆盖与定位"],
-        ["Tier 1\n专家金标", "110 条目 / 96 金步\n95 唯一反应",
-         "2024–2026 顶刊手工收集与逐条核验；C / D 带零泄露难题，用于归因与盲测；氟代醚 34 · S/P 添加剂 35 · B/Si 8 · 多官能团 19（23 步证据不足挂起）。"],
-        ["Tier 2\n时间外推", "66 条目 / 72 金步\n71 唯一反应",
-         "2022+ 开放文献 + 2023+ 专利工作实施例；B 带判别主战场（已知 2/3、全新 ≤1/3）；离子液体 13 · 硼酸酯 15 · 添加剂 16 · 碳酸酯/盐/溶剂等。"],
-        ["Tier 0\nORD 校准", "233 条金标",
-         "ORD USPTO 1976–2016：电解液过滤 247,337 → 去重 151,251 → 分层抽样 251 → 硬校验 233；不测能力，专用于 A 带流程校准与 GTAR 大样本参照。"],
-    ]
-    tbl_shape = add_table(slide, 5.50, 1.80, [1.18, 1.44, 4.64], b_rows,
-                          [0.24, 0.48, 0.48, 0.44], font_size=7.6, header_size=8.0,
-                          highlight_rows=(0, 1),
-                          col_align=[PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT],
-                          body_bold_cols=(0,))
-    for r_idx in range(1, 4):
-        cell = tbl_shape.table.cell(r_idx, 2)
-        for p in cell.text_frame.paragraphs:
-            for r in p.runs:
-                style_run(r, size=7.5, bold=False, color=INK)
-        cell1 = tbl_shape.table.cell(r_idx, 1)
-        for p in cell1.text_frame.paragraphs:
-            for r in p.runs:
-                style_run(r, size=7.6, bold=True, color=NAVY)
+    # ================= B: 数据构成可视分布图 (x=5.50, w=7.26) =================
+    sec_hdr(5.50, 1.48, 7.26, "02", "数据构成 · Tier 1 / Tier 2 / Tier 0", "零泄露主体 165 条目 / 168 金步 / 166 唯一反应")
 
-    add_textbox(slide, 5.50, 3.47, 7.26, 0.20,
-                [[("注：唯一反应题为单步计分去重单位；Tier 1 + Tier 2 合并构成零泄露评测主体。",
-                   dict(size=7.4, color=GREY))]],
+    # 3 个可视条带：Tier 1 化学覆盖条 / Tier 2 化学覆盖条 / Tier 0 ORD 过滤链路条
+    # Row 1: Tier 1 (96步)
+    add_box(slide, 5.50, 1.78, 7.26, 0.54, fill=LIGHT2, line=BLUE, line_w=0.75, radius=0.08)
+    add_textbox(slide, 5.58, 1.80, 1.88, 0.50, [
+        [("Tier 1 专家金标", dict(size=8.6, bold=True, color=BLUE))],
+        [("110 条目 · 96 金步 · 95 反应", dict(size=7.0, bold=True, color=NAVY))],
+    ], anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT, line_spacing=1.05)
+    t1_tag = add_box(slide, 7.48, 1.85, 0.94, 0.40, fill=NAVY, radius=0.10)
+    fill_tf(t1_tag.text_frame, [
+        [("C/D 带难题", dict(size=7.3, bold=True, color="FFFFFF"))],
+        [("顶刊归因盲测", dict(size=6.3, color="D6E8FF"))],
+    ], anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER, line_spacing=1.0)
+
+    t1_svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 44">
+      <!-- 96 steps -> width 412: SP=35(150), F=34(146), Multi=19(82), BSi=8(34) -->
+      <rect x="2" y="3" width="149" height="17" rx="3" fill="#0028AA"/>
+      <text x="76" y="14.5" font-size="7.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Microsoft YaHei">S·P 添加剂 35</text>
+      <rect x="153" y="3" width="145" height="17" rx="3" fill="#2B56C5"/>
+      <text x="225" y="14.5" font-size="7.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Microsoft YaHei">氟代醚 34</text>
+      <rect x="300" y="3" width="80" height="17" rx="3" fill="#6E8EE0"/>
+      <text x="340" y="14.5" font-size="7.2" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Microsoft YaHei">多官能 19</text>
+      <rect x="382" y="3" width="32" height="17" rx="3" fill="#A8BDF0"/>
+      <text x="398" y="14.5" font-size="6.8" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Arial">B·Si 8</text>
+      <text x="2" y="35" font-size="7.3" fill="#595959" font-family="Microsoft YaHei">2024–2026 顶刊手工逐条核验 · 零泄露（另 23 步证据不足挂起）</text>
+    </svg>'''
+    add_svg(slide, t1_svg, "p02_t1_bar", 8.50, 1.83, 4.16, 0.44, scale=280)
+
+    # Row 2: Tier 2 (72步)
+    add_box(slide, 5.50, 2.38, 7.26, 0.54, fill=LIGHT2, line=BORDER, line_w=0.75, radius=0.08)
+    add_textbox(slide, 5.58, 2.40, 1.88, 0.50, [
+        [("Tier 2 时间外推", dict(size=8.6, bold=True, color=BLUE))],
+        [("66 条目 · 72 金步 · 71 反应", dict(size=7.0, bold=True, color=NAVY))],
+    ], anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT, line_spacing=1.05)
+    t2_tag = add_box(slide, 7.48, 2.45, 0.94, 0.40, fill=BLUE, radius=0.10)
+    fill_tf(t2_tag.text_frame, [
+        [("B 带主战场", dict(size=7.3, bold=True, color="FFFFFF"))],
+        [("判别梯度主力", dict(size=6.3, color="D6E8FF"))],
+    ], anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER, line_spacing=1.0)
+
+    t2_svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 44">
+      <!-- 72 steps -> width 412: Add=16(91), Borate=15(86), IL=13(74), Other=28(157) -->
+      <rect x="2" y="3" width="90" height="17" rx="3" fill="#0028AA"/>
+      <text x="47" y="14.5" font-size="7.3" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Microsoft YaHei">添加剂 16</text>
+      <rect x="94" y="3" width="85" height="17" rx="3" fill="#2B56C5"/>
+      <text x="136" y="14.5" font-size="7.3" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Microsoft YaHei">硼酸酯 15</text>
+      <rect x="181" y="3" width="74" height="17" rx="3" fill="#5D76B8"/>
+      <text x="218" y="14.5" font-size="7.2" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Microsoft YaHei">离子液体 13</text>
+      <rect x="257" y="3" width="157" height="17" rx="3" fill="#A8BDF0"/>
+      <text x="335" y="14.5" font-size="7.1" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">溶剂6·盐5·碳酸酯5·腈1·其他11</text>
+      <text x="2" y="35" font-size="7.3" fill="#595959" font-family="Microsoft YaHei">2022+ 开放文献 + 2023+ 专利实施例 · 已知占 2/3、全新 ≤1/3</text>
+    </svg>'''
+    add_svg(slide, t2_svg, "p02_t2_bar", 8.50, 2.43, 4.16, 0.44, scale=280)
+
+    # Row 3: Tier 0 ORD 校准
+    add_box(slide, 5.50, 2.98, 7.26, 0.48, fill="FFFFFF", line=BORDER, line_w=0.7, radius=0.08)
+    add_textbox(slide, 5.58, 3.00, 1.88, 0.44, [
+        [("Tier 0 ORD 校准", dict(size=8.6, bold=True, color=INK))],
+        [("233 条金标 · 1976–2016", dict(size=7.0, color=GREY))],
+    ], anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT, line_spacing=1.05)
+    t0_tag = add_box(slide, 7.48, 3.04, 0.94, 0.36, fill=LIGHT, line=BORDER, line_w=0.6, radius=0.10)
+    fill_tf(t0_tag.text_frame, [
+        [("A 带流程校准", dict(size=7.2, bold=True, color=BLUE))],
+        [("不测泛化能力", dict(size=6.2, color=GREY))],
+    ], anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER, line_spacing=1.0)
+
+    t0_svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 40">
+      <rect x="2" y="4" width="96" height="19" rx="4" fill="#F4F6FA" stroke="#CBD4E6" stroke-width="0.7"/>
+      <text x="50" y="16" font-size="7.1" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">过滤 247,337</text>
+      <path d="M 99 13.5 L 111 13.5" stroke="#8FA6DC" stroke-width="1.3"/>
+      <rect x="112" y="4" width="92" height="19" rx="4" fill="#F4F6FA" stroke="#CBD4E6" stroke-width="0.7"/>
+      <text x="158" y="16" font-size="7.1" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">去重 151,251</text>
+      <path d="M 205 13.5 L 217 13.5" stroke="#8FA6DC" stroke-width="1.3"/>
+      <rect x="218" y="4" width="84" height="19" rx="4" fill="#F1F3FD" stroke="#8FA6DC" stroke-width="0.7"/>
+      <text x="260" y="16" font-size="7.1" fill="#0028AA" text-anchor="middle" font-family="Microsoft YaHei">分层抽样 251</text>
+      <path d="M 303 13.5 L 315 13.5" stroke="#0028AA" stroke-width="1.3"/>
+      <rect x="316" y="4" width="96" height="19" rx="4" fill="#0028AA"/>
+      <text x="364" y="16" font-size="7.2" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Microsoft YaHei">硬校验 233 条</text>
+      <text x="2" y="34.5" font-size="7.1" fill="#595959" font-family="Microsoft YaHei">在公开训练语料内，专用于 A 带流程校准与 GTAR 大样本参照</text>
+    </svg>'''
+    add_svg(slide, t0_svg, "p02_t0_pipe", 8.50, 3.02, 4.16, 0.40, scale=280)
+
+    add_textbox(slide, 5.50, 3.50, 7.26, 0.18,
+                [[("注：唯一反应题为单步计分去重单位；Tier 1 + Tier 2 合并构成零泄露评测主体（165 条目 / 168 金步 / 166 唯一反应）。",
+                   dict(size=7.2, color=GREY))]],
                 margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
 
     # ================= C: 质检与防泄露漏斗 (x=0.60, w=6.80) =================
@@ -501,29 +668,43 @@ def build_02():
     # ================= D: 指标体系、报告纪律与阅读器 (x=7.58, w=5.18) =================
     sec_hdr(7.58, 3.76, 5.18, "04", "评测指标、报告纪律与阅读器")
 
-    # D1 左卡片组: 指标 + 报告纪律 (x=7.58, w=2.56)
-    m_card = add_box(slide, 7.58, 4.08, 2.56, 1.16, fill=LIGHT2, line=BORDER, line_w=0.6, radius=0.09)
+    # D1 左上: 四维主指标
+    m_card = add_box(slide, 7.58, 4.08, 2.56, 1.12, fill=LIGHT2, line=BORDER, line_w=0.6, radius=0.09)
     fill_tf(m_card.text_frame, [
-        [("四维主指标 · 分母 166 题", dict(size=8.4, bold=True, color=BLUE))],
+        [("四维主指标 · 分母 166 题", dict(size=8.3, bold=True, color=BLUE))],
         [("• 单步：", dict(size=7.2, bold=True, color=NAVY)),
-         ("Top-k Recall · Exact · Round-trip@k", dict(size=6.9, color=INK))],
+         ("Top-k Recall · Exact · Round-trip@k", dict(size=6.8, color=INK))],
         [("• 路线：", dict(size=7.2, bold=True, color=NAVY)),
-         ("Solved Rate@k（文献与验证器分列）", dict(size=6.9, color=INK))],
+         ("Solved Rate@k（文献与验证器分列）", dict(size=6.8, color=INK))],
         [("• 验证：", dict(size=7.2, bold=True, color=NAVY)),
-         ("GTAR ≥ 95%，A 带接近 100%", dict(size=6.9, color=INK))],
+         ("GTAR ≥ 95%，A 带接近 100%", dict(size=6.8, color=INK))],
         [("• 平台：", dict(size=7.2, bold=True, color=NAVY)),
-         ("加权分 1.0/0.7/0.4/0.1（归因/RL）", dict(size=6.9, color=INK))],
-    ], anchor=MSO_ANCHOR.MIDDLE, margins=(0.08, 0.05, 0.07, 0.05),
-       align=PP_ALIGN.LEFT, line_spacing=1.14, space_after=3)
+         ("加权分 1.0/0.7/0.4/0.1（归因/RL）", dict(size=6.8, color=INK))],
+    ], anchor=MSO_ANCHOR.MIDDLE, margins=(0.08, 0.04, 0.07, 0.04),
+       align=PP_ALIGN.LEFT, line_spacing=1.12, space_after=2.5)
 
-    d_card = add_box(slide, 7.58, 5.31, 2.56, 1.01, fill="FFFFFF", line=BLUE, line_w=0.75, radius=0.09)
-    fill_tf(d_card.text_frame, [
-        [("报告纪律与盲测", dict(size=8.4, bold=True, color=BLUE))],
-        [("• 按「类别 × 难度带」报矩阵，禁只报总平均", dict(size=7.2, color=INK))],
-        [("• 区分度：A 达标、B 梯度、C 留 headroom", dict(size=7.2, color=INK))],
-        [("• ~50 题盲测 Pass/Modify/Fail + 可解性", dict(size=7.2, color=INK))],
-    ], anchor=MSO_ANCHOR.MIDDLE, margins=(0.09, 0.05, 0.08, 0.05),
-       align=PP_ALIGN.LEFT, line_spacing=1.12, space_after=2)
+    # D1 左下: 报告纪律 + A/B/C 理想区分度小柱图
+    add_box(slide, 7.58, 5.26, 2.56, 1.06, fill="FFFFFF", line=BLUE, line_w=0.75, radius=0.09)
+    add_textbox(slide, 7.66, 5.29, 2.40, 0.19,
+                [[("报告纪律与区分度", dict(size=8.2, bold=True, color=BLUE))]],
+                margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
+    disc_svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 46">
+      <rect x="0" y="0" width="240" height="46" rx="5" fill="#F2F4FD"/>
+      <!-- 3 stepped bars for A / B / C bands -->
+      <rect x="8" y="8" width="18" height="24" rx="2" fill="#001964"/>
+      <rect x="38" y="15" width="18" height="17" rx="2" fill="#0028AA"/>
+      <rect x="68" y="23" width="18" height="9" rx="2" fill="#8FA6DC"/>
+      <text x="17" y="42" font-size="6.5" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">A 达标</text>
+      <text x="47" y="42" font-size="6.5" font-weight="bold" fill="#0028AA" text-anchor="middle" font-family="Microsoft YaHei">B 梯度</text>
+      <text x="77" y="42" font-size="6.5" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">C 余量</text>
+      <text x="98" y="16" font-size="7.0" fill="#001964" font-family="Microsoft YaHei">禁只报总平均</text>
+      <text x="98" y="28" font-size="7.0" fill="#595959" font-family="Microsoft YaHei">报「类别×难度带」矩阵</text>
+      <text x="98" y="40" font-size="7.0" font-weight="bold" fill="#0028AA" font-family="Microsoft YaHei">~50题盲测 Pass/Mod/Fail</text>
+    </svg>'''
+    add_svg(slide, disc_svg, "p02_disc", 7.66, 5.51, 2.40, 0.48, scale=280)
+    add_textbox(slide, 7.66, 6.02, 2.40, 0.24,
+                [[("含可解性诊断，定位真短板", dict(size=7.0, color=GREY))]],
+                margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER)
 
     # D2 右卡片: 阅读器截图 + 说明 (x=10.24, w=2.52)
     add_box(slide, 10.24, 4.08, 2.52, 2.24, fill="FFFFFF", line=RULE, line_w=0.75, radius=0.09)
@@ -753,9 +934,9 @@ def build_03():
     choices = [
         ("召回主力 · RetroChimera", "多模型并行召回第一路",
          "三带 hit@1（50.0%–63.5%）与 hit@3 均居第一，独占 29 题次，作为主力引入。"),
-        ("LLM 底座 · RetroReasoner", "领域后训练底座 → P04 左",
+        ("LLM 底座 · RetroReasoner", "领域后训练底座",
          "Tier 1/2 贪心第 2 路首选（+8.3 / +12.5 pp），独占 13 题次，适合注入领域知识。"),
-        ("融合层 · 五模型并集 + 排序", "排序校准落地 → P04 右",
+        ("融合层 · 五模型并集 + 排序", "多源融合排序校准",
          "前 3 路即吃满主体增益，并集拉至 62.5%–72.5%，由融合排序模型负责排准。"),
     ]
     for idx, (ctitle, csub, cdesc) in enumerate(choices):
@@ -1532,6 +1713,410 @@ def build_05():
     ]], margins=(0.12, 0.01, 0.12, 0.01), align=PP_ALIGN.LEFT)
 
     out = ROOT / "05_逆合成Agent.pptx"
+    prs.save(str(out))
+    print("saved", out)
+
+
+# ---------------------------------------------------------------- page 06
+def build_06():
+    prs, slide = new_deck(page_num=6)
+    set_title(slide, "二、", "核心工作与成果 – 能力提升")
+
+    BORDER = "CBD4E6"
+    GREEN = "008A50"
+
+    # 结论条 (y=1.00..1.38)
+    bar = add_box(slide, 0.60, 1.00, 12.16, 0.38, fill=LIGHT, radius=0.14)
+    fill_tf(bar.text_frame, [[
+        ("两个半月完成从通用 AI 到电解液研发的实战切换：补齐化学信息学工具、用实测选型破局、推进偏好排序落地及后训练 / Agent 设计。",
+         dict(size=9.9, bold=True, color=BLUE)),
+    ]], margins=(0.16, 0.03, 0.16, 0.03), align=PP_ALIGN.LEFT)
+
+    # 4 张可视化图解：把抽象能力变成直观流程图 / 对比柱图 / 双轨进度图
+    svg_chem = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 144">
+      <rect x="0" y="0" width="210" height="144" rx="8" fill="#F2F4FD" stroke="#CBD4E6" stroke-width="0.9"/>
+      <text x="12" y="17" font-size="8.2" font-weight="bold" fill="#0028AA" font-family="Microsoft YaHei">反应数据可信化管线</text>
+      <!-- Top source pill -->
+      <rect x="14" y="25" width="182" height="20" rx="5" fill="#FFFFFF" stroke="#CBD4E6" stroke-width="0.8"/>
+      <text x="105" y="38.5" font-size="8.0" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">文献 / 专利原始反应式（非结构化）</text>
+      <path d="M 105 46 L 105 55" stroke="#0028AA" stroke-width="1.5"/>
+      <path d="M 101 52 L 105 56 L 109 52" fill="none" stroke="#0028AA" stroke-width="1.4"/>
+      <!-- Center RDKit Hex + Tools -->
+      <rect x="14" y="57" width="182" height="28" rx="6" fill="#0028AA"/>
+      <polygon points="34,63 41,67 41,75 34,79 27,75 27,67" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+      <text x="118" y="74.5" font-size="7.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Arial">SMILES · SMARTS · RDKit · InChIKey</text>
+      <path d="M 105 86 L 105 95" stroke="#0028AA" stroke-width="1.5"/>
+      <path d="M 101 92 L 105 96 L 109 92" fill="none" stroke="#0028AA" stroke-width="1.4"/>
+      <!-- 3 QC checks -->
+      <rect x="14" y="97" width="56" height="20" rx="4" fill="#E6F6EE" stroke="#008A50" stroke-width="0.7"/>
+      <text x="42" y="110" font-size="7.3" font-weight="bold" fill="#008A50" text-anchor="middle" font-family="Microsoft YaHei">✓ 原子包含</text>
+      <rect x="77" y="97" width="56" height="20" rx="4" fill="#E6F6EE" stroke="#008A50" stroke-width="0.7"/>
+      <text x="105" y="110" font-size="7.3" font-weight="bold" fill="#008A50" text-anchor="middle" font-family="Microsoft YaHei">✓ 电荷守恒</text>
+      <rect x="140" y="97" width="56" height="20" rx="4" fill="#E6F6EE" stroke="#008A50" stroke-width="0.7"/>
+      <text x="168" y="110" font-size="7.3" font-weight="bold" fill="#008A50" text-anchor="middle" font-family="Microsoft YaHei">✓ 零泄露</text>
+      <text x="105" y="133" font-size="7.8" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">→ 零泄露电解液 Benchmark</text>
+    </svg>'''
+
+    svg_bench = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 144">
+      <rect x="0" y="0" width="210" height="144" rx="8" fill="#F2F4FD" stroke="#CBD4E6" stroke-width="0.9"/>
+      <text x="12" y="17" font-size="8.2" font-weight="bold" fill="#0028AA" font-family="Microsoft YaHei">正向验证耗时瓶颈突破</text>
+      <!-- Bar card -->
+      <rect x="12" y="25" width="186" height="68" rx="6" fill="#FFFFFF" stroke="#CBD4E6" stroke-width="0.8"/>
+      <text x="20" y="42" font-size="7.8" fill="#595959" font-family="Arial">FlowER</text>
+      <rect x="20" y="47" width="132" height="11" rx="3" fill="#CBD4E6"/>
+      <text x="157" y="55.5" font-size="7.5" fill="#595959" font-family="Microsoft YaHei">6–10 分</text>
+      <text x="20" y="72" font-size="7.8" font-weight="bold" fill="#0028AA" font-family="Arial">Chemformer</text>
+      <rect x="20" y="76" width="10" height="11" rx="3" fill="#0028AA"/>
+      <text x="36" y="84.5" font-size="8.0" font-weight="bold" fill="#0028AA" font-family="Microsoft YaHei">~0.8 秒（提速 ~1000×）</text>
+      <!-- Bottom 2 assessment chips -->
+      <rect x="12" y="101" width="90" height="32" rx="5" fill="#FFFFFF" stroke="#8FA6DC" stroke-width="0.8"/>
+      <text x="57" y="114" font-size="7.5" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">防泄露分组评测</text>
+      <text x="57" y="126" font-size="6.8" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">不靠公开库背答案</text>
+      <rect x="108" y="101" width="90" height="32" rx="5" fill="#0028AA"/>
+      <text x="153" y="114" font-size="7.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Microsoft YaHei">在线校验可用</text>
+      <text x="153" y="126" font-size="6.8" fill="#D6E8FF" text-anchor="middle" font-family="Microsoft YaHei">支撑评测与排序重排</text>
+    </svg>'''
+
+    svg_model = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 144">
+      <rect x="0" y="0" width="210" height="144" rx="8" fill="#F2F4FD" stroke="#CBD4E6" stroke-width="0.9"/>
+      <text x="12" y="17" font-size="8.2" font-weight="bold" fill="#0028AA" font-family="Microsoft YaHei">已落地代码 vs 待执行方案（实事求是）</text>
+      <!-- Track 1: Implemented Ranking -->
+      <rect x="12" y="26" width="186" height="50" rx="6" fill="#FFFFFF" stroke="#008A50" stroke-width="0.9"/>
+      <rect x="18" y="32" width="52" height="14" rx="4" fill="#008A50"/>
+      <text x="44" y="42" font-size="7.0" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Microsoft YaHei">已实现 L1–3</text>
+      <text x="76" y="42" font-size="7.8" font-weight="bold" fill="#001964" font-family="Microsoft YaHei">多源融合排序模型</text>
+      <rect x="18" y="52" width="52" height="16" rx="3" fill="#F1F3FD"/>
+      <text x="44" y="63" font-size="6.9" fill="#0028AA" text-anchor="middle" font-family="Microsoft YaHei">赞/踩反馈</text>
+      <path d="M 72 60 L 82 60" stroke="#0028AA" stroke-width="1.3"/>
+      <rect x="84" y="52" width="54" height="16" rx="3" fill="#F1F3FD"/>
+      <text x="111" y="63" font-size="6.9" fill="#0028AA" text-anchor="middle" font-family="Microsoft YaHei">Pairwise+掩码</text>
+      <path d="M 140 60 L 150 60" stroke="#0028AA" stroke-width="1.3"/>
+      <rect x="152" y="52" width="40" height="16" rx="3" fill="#0028AA"/>
+      <text x="172" y="63" font-size="6.9" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Microsoft YaHei">已接入</text>
+      <!-- Track 2: Planned Post-training -->
+      <rect x="12" y="84" width="186" height="50" rx="6" fill="#FFFFFF" stroke="#8FA6DC" stroke-width="0.9"/>
+      <rect x="18" y="90" width="52" height="14" rx="4" fill="#F1F3FD" stroke="#0028AA" stroke-width="0.7"/>
+      <text x="44" y="100" font-size="7.0" font-weight="bold" fill="#0028AA" text-anchor="middle" font-family="Microsoft YaHei">方案·待执行</text>
+      <text x="76" y="100" font-size="7.8" font-weight="bold" fill="#001964" font-family="Microsoft YaHei">RetroReasoner 后训练</text>
+      <rect x="18" y="110" width="52" height="16" rx="3" fill="#F4F6FA"/>
+      <text x="44" y="121" font-size="6.9" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">小样本集</text>
+      <path d="M 72 118 L 82 118" stroke="#5D76B8" stroke-width="1.3"/>
+      <rect x="84" y="110" width="54" height="16" rx="3" fill="#F4F6FA"/>
+      <text x="111" y="121" font-size="6.9" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">回放+A/B/C</text>
+      <path d="M 140 118 L 150 118" stroke="#5D76B8" stroke-width="1.3"/>
+      <rect x="152" y="110" width="40" height="16" rx="3" fill="#F4F6FA"/>
+      <text x="172" y="121" font-size="6.9" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">红线停训</text>
+    </svg>'''
+
+    svg_collab = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 144">
+      <rect x="0" y="0" width="210" height="144" rx="8" fill="#F2F4FD" stroke="#CBD4E6" stroke-width="0.9"/>
+      <text x="12" y="17" font-size="8.2" font-weight="bold" fill="#0028AA" font-family="Microsoft YaHei">前沿论文转化为工程协同</text>
+      <!-- Left input: Papers -->
+      <rect x="12" y="34" width="66" height="44" rx="6" fill="#001964"/>
+      <text x="45" y="52" font-size="7.6" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Microsoft YaHei">推理时扩展</text>
+      <text x="45" y="65" font-size="7.0" fill="#D6E8FF" text-anchor="middle" font-family="Microsoft YaHei">39 页精读 PDF</text>
+      <!-- Fork arrows -->
+      <path d="M 78 56 C 92 56, 92 42, 108 42" fill="none" stroke="#0028AA" stroke-width="1.5"/>
+      <path d="M 78 56 C 92 56, 92 78, 108 78" fill="none" stroke="#0028AA" stroke-width="1.5"/>
+      <!-- Right Branch 1 -->
+      <rect x="108" y="28" width="90" height="30" rx="5" fill="#FFFFFF" stroke="#0028AA" stroke-width="0.8"/>
+      <text x="153" y="41" font-size="7.5" font-weight="bold" fill="#0028AA" text-anchor="middle" font-family="Microsoft YaHei">Agent 自主规划</text>
+      <text x="153" y="52" font-size="6.7" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">多候选 + 过程验证</text>
+      <!-- Right Branch 2 -->
+      <rect x="108" y="64" width="90" height="30" rx="5" fill="#FFFFFF" stroke="#8FA6DC" stroke-width="0.8"/>
+      <text x="153" y="77" font-size="7.5" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">团队接口对齐</text>
+      <text x="153" y="88" font-size="6.7" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">评测口径 + 排序接入</text>
+      <!-- Bottom workflow ribbon -->
+      <rect x="12" y="104" width="186" height="28" rx="5" fill="#E6ECFA" stroke="#8FA6DC" stroke-width="0.7"/>
+      <text x="105" y="121" font-size="7.4" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">召回 → 去重 → 正验 → 排序 → Agent 探索</text>
+    </svg>'''
+
+    cards = [
+        ("01", "化学信息学方法应用", "从 AI 背景切入电解液领域", svg_chem, "p06_v_chem", [
+            ("面对痛点", "需把非结构化文献与专利反应转为可校验评测集"),
+            ("实际掌握", "应用 SMILES、SMARTS、RDKit 与 InChIKey"),
+            ("对应落地", "构建零泄露电解液 Benchmark 与自动校验脚本"),
+        ]),
+        ("02", "基准评测与组件选型", "用对比实验定位并解决瓶颈", svg_bench, "p06_v_bench", [
+            ("面对痛点", "公开库易测成记忆背答案；FlowER 验证耗时长"),
+            ("实际掌握", "建立防泄露分带评估意识，能定位并替换瓶颈组件"),
+            ("对应落地", "择优引入主力；Chemformer 替换后在线校验可用"),
+        ]),
+        ("03", "建模落地与实验设计", "务实区分已实现与待执行", svg_model, "p06_v_model", [
+            ("面对痛点", "缺多源融合重排逻辑；小样本微调易过拟合遗忘"),
+            ("实际掌握", "能将反馈落成 Pairwise+掩码代码及带红线训练设计"),
+            ("对应落地", "完成排序 L1–3 实现；输出后训练完整方案"),
+        ]),
+        ("04", "前沿追踪与团队协同", "论文思路转化与平台接口对齐", svg_collab, "p06_v_collab", [
+            ("面对痛点", "需探索多轮规划形态，并配合团队现有工作流推进"),
+            ("实际掌握", "提炼推理扩展采样/验证思路，熟悉团队评估规范"),
+            ("对应落地", "完成 39 页论文分享与 Agent 方案；对齐排序接入"),
+        ]),
+    ]
+
+    cw, gap_x = 5.94, 0.28
+    ch, gap_y = 2.32, 0.20
+    for idx, (num, title, sub, svg_code, svg_name, pts) in enumerate(cards):
+        col, row = idx % 2, idx // 2
+        cx = 0.60 + col * (cw + gap_x)
+        cy = 1.50 + row * (ch + gap_y)
+
+        # 外卡片 (h=2.32 -> radius=0.05)
+        add_box(slide, cx, cy, cw, ch, fill="FFFFFF", line=BORDER, line_w=0.8, radius=0.05)
+        # 顶栏标题
+        add_box(slide, cx + 0.06, cy + 0.06, cw - 0.12, 0.36, fill=LIGHT, radius=0.07)
+        nb = add_box(slide, cx + 0.14, cy + 0.12, 0.32, 0.24, fill=BLUE, radius=0.16)
+        fill_tf(nb.text_frame, [[(num, dict(size=8.2, bold=True, color="FFFFFF"))]],
+                margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER)
+        add_textbox(slide, cx + 0.52, cy + 0.08, 2.70, 0.32,
+                    [[(title, dict(size=10.2, bold=True, color=NAVY))]],
+                    anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
+        add_textbox(slide, cx + 3.20, cy + 0.08, cw - 3.34, 0.32,
+                    [[(sub, dict(size=7.9, color=GREY))]],
+                    anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.RIGHT)
+
+        # 左侧可视化图表 SVG (w=2.48, h=1.70)
+        add_svg(slide, svg_code, svg_name, cx + 0.14, cy + 0.50, 2.48, 1.70, scale=280)
+
+        # 右侧 3 条简明要点 (x=cx+2.74, w=3.06)
+        for pi, (pk, pv) in enumerate(pts):
+            py = cy + 0.52 + pi * 0.57
+            tag_bg = LIGHT if pi < 2 else BLUE
+            tag_fg = BLUE if pi < 2 else "FFFFFF"
+            tb = add_box(slide, cx + 2.74, py + 0.02, 0.72, 0.22, fill=tag_bg, radius=0.14)
+            fill_tf(tb.text_frame, [[(pk, dict(size=7.2, bold=True, color=tag_fg))]],
+                    margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER)
+            add_textbox(slide, cx + 2.74, py + 0.25, 3.06, 0.29,
+                        [[(pv, dict(size=8.2, bold=(pi == 2), color=NAVY if pi == 2 else INK))]],
+                        anchor=MSO_ANCHOR.TOP, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT, line_spacing=1.08)
+
+    out = ROOT / "06_能力提升.pptx"
+    prs.save(str(out))
+    print("saved", out)
+
+
+# ---------------------------------------------------------------- page 07
+def build_07():
+    prs, slide = new_deck(page_num=7)
+    set_title(slide, "二、", "核心工作与成果 – 知识沉淀、技术输出")
+
+    BORDER = "CBD4E6"
+    GREEN = "008A50"
+    QA = ROOT / "_qa"
+
+    # 结论条 (y=1.02..1.42)
+    bar = add_box(slide, 0.60, 1.02, 12.16, 0.40, fill=LIGHT, radius=0.14)
+    fill_tf(bar.text_frame, [[
+        ("重点沉淀四类可复用资产：Agent 架构论文分享、电解液 Benchmark 体系、RetroReasoner 后训练方案与排序模型偏好学习实现。",
+         dict(size=10.3, bold=True, color=BLUE)),
+    ]], margins=(0.16, 0.03, 0.16, 0.03), align=PP_ALIGN.LEFT)
+
+    # 左侧：极简水平条列（无盒框堆砌，大编号 + 标题状态 + 一段说明 + 细底分割线）
+    items = [
+        ("01", "论文分享", "组会分享 · 39 页 PDF", (BLUE, "FFFFFF", None),
+         "《Agent 架构论文分享》（39 页 PDF）：系统精读 Repeated Sampling、Compute-Optimal 与 Archon 三篇论文，梳理测试时计算扩展方法。"),
+        ("02", "电解液 Benchmark", "已完成 · 可回归复用", (GREEN, "FFFFFF", None),
+         "零泄露数据集（Tier 1 金标 + Tier 2 外推共 166 唯一反应 + Tier 0 校准 233 条）、benchmark_browser.html 阅读器、自动化评测脚本与配套报告。"),
+        ("03", "RetroReasoner 领域后训练", "方案完成 · 待执行", ("FFFFFF", BLUE, BLUE),
+         "沉淀《RetroReasoner 后训练方案》，完整设计小样本推理轨迹、Loss Mask、SMARTS 扩充、通用回放与 A–C 对照及淘汰红线，可随时启动实验。"),
+        ("04", "排序模型偏好学习", "已实现 Level 1–3", (GREEN, "FFFFFF", None),
+         "沉淀《逆合成排序模型方案》（线性打分、Pairwise 退火损失、原因标签梯度掩码），已完成 Level 1–3 代码实现并支撑文献置顶与偏好校准。"),
+    ]
+
+    lx, lw = 0.60, 7.66
+    for idx, (num, title, st_txt, (st_bg, st_fg, st_ln), desc) in enumerate(items):
+        ry = 1.66 + idx * 1.12
+        # 左侧数字徽章
+        nb = add_box(slide, lx, ry + 0.04, 0.46, 0.46, fill=LIGHT, line=BORDER, line_w=0.6, radius=0.14)
+        fill_tf(nb.text_frame, [[(num, dict(size=12.0, bold=True, color=BLUE))]],
+                margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER)
+        # 标题 + 右对齐状态胶囊
+        add_textbox(slide, lx + 0.60, ry + 0.02, 4.60, 0.28,
+                    [[(title, dict(size=11.0, bold=True, color=NAVY))]],
+                    anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
+        sb = add_box(slide, lx + lw - 1.72, ry + 0.04, 1.72, 0.24, fill=st_bg,
+                     line=st_ln, line_w=0.7 if st_ln else 0, radius=0.18)
+        fill_tf(sb.text_frame, [[(st_txt, dict(size=7.6, bold=True, color=st_fg))]],
+                margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER)
+        # 说明正文
+        add_textbox(slide, lx + 0.60, ry + 0.32, lw - 0.62, 0.62,
+                    [[(desc, dict(size=8.8, color=INK))]],
+                    anchor=MSO_ANCHOR.TOP, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT, line_spacing=1.18)
+        # 底部分割线（前 3 项）
+        if idx < 3:
+            add_box(slide, lx + 0.60, ry + 0.99, lw - 0.60, 0.012, fill=RULE,
+                    shape=MSO_SHAPE.RECTANGLE, radius=None)
+
+    # 右侧：交付物实景展示栏 (x=8.56, w=4.20, y=1.66..6.04)
+    rx, rw = 8.56, 4.20
+    add_box(slide, rx, 1.66, rw, 4.38, fill=LIGHT2, line=BORDER, line_w=0.7, radius=0.10)
+    add_textbox(slide, rx + 0.20, 1.80, rw - 0.40, 0.26, [
+        [("代表性输出预览", dict(size=10.2, bold=True, color=BLUE))],
+    ], margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
+    add_textbox(slide, rx + 0.20, 1.82, rw - 0.40, 0.22, [
+        [("分享 · 数据 · 方案", dict(size=8.0, color=GREY))],
+    ], margins=(0, 0, 0, 0), align=PP_ALIGN.RIGHT)
+
+    thumb_p1 = QA / "agent_pdf_p1.png"
+    if thumb_p1.exists():
+        add_box(slide, rx + 0.22, 2.16, rw - 0.44, 2.14, fill="FFFFFF", line=BORDER, line_w=0.8, radius=0.04)
+        slide.shapes.add_picture(str(thumb_p1), Inches(rx + 0.25), Inches(2.19), width=Inches(rw - 0.50))
+        add_textbox(slide, rx + 0.22, 4.34, rw - 0.44, 0.22,
+                    [[("《Agent 架构论文分享》封面（39 页 PDF）", dict(size=7.8, color=GREY))]],
+                    margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER)
+
+    # 底部 3 条精简资产概览条
+    summary_pills = [
+        ("1 篇", "测试时计算扩展论文精读 PDF（39 页）"),
+        ("1 套", "零泄露电解液基准数据集与回归流水线"),
+        ("2 份", "模型方案文档（后训练待执行 · 排序 L1–3）"),
+    ]
+    for si, (knum, kdesc) in enumerate(summary_pills):
+        sy = 4.68 + si * 0.42
+        add_box(slide, rx + 0.22, sy, rw - 0.44, 0.34, fill="FFFFFF", line=BORDER, line_w=0.5, radius=0.08)
+        kb = add_box(slide, rx + 0.29, sy + 0.05, 0.62, 0.24, fill=LIGHT, radius=0.14)
+        fill_tf(kb.text_frame, [[(knum, dict(size=7.8, bold=True, color=BLUE))]],
+                margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER)
+        add_textbox(slide, rx + 0.98, sy + 0.02, rw - 1.26, 0.30,
+                    [[(kdesc, dict(size=8.0, color=NAVY))]],
+                    anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
+
+    out = ROOT / "07_知识沉淀与技术输出.pptx"
+    prs.save(str(out))
+    print("saved", out)
+
+
+# ---------------------------------------------------------------- page 08 (可编辑填空框架)
+def build_08():
+    prs, slide = new_deck(page_num=8)
+    set_title(slide, "三、", "问题 & 不足与复盘")
+
+    BORDER = "CBD4E6"
+
+    # 结论条（可编辑占位）
+    bar = add_box(slide, 0.60, 1.02, 12.16, 0.42, fill=LIGHT, radius=0.14)
+    fill_tf(bar.text_frame, [[
+        ("[一句话总结：基于 OKR 达成情况的总体复盘与核心改进方向]",
+         dict(size=10.3, bold=True, color=BLUE)),
+    ]], margins=(0.16, 0.03, 0.16, 0.03), align=PP_ALIGN.LEFT)
+
+    # 左右两栏极简框：每栏只放 1 个大文本框，方便在 PPT 中直接增删文字
+    cols = [
+        (0.60, "01", "未达成情况 & 问题根因", BLUE, LIGHT2, [
+            [("问题 1｜[待填标题：例如 部分训练实验尚未启动 / 周期偏差]", dict(size=10.5, bold=True, color=NAVY))],
+            [("•  实际差异：[待填：原定目标 vs 当前进度，影响范围]", dict(size=9.5, color=INK))],
+            [("•  根因分析：[待填：时间排期 / 上游数据依赖 / 优先级切换]", dict(size=9.5, color=GREY))],
+            [("", dict(size=6.0))],
+            [("问题 2｜[待填标题：例如 领域机理直觉或工程深度不足]", dict(size=10.5, bold=True, color=NAVY))],
+            [("•  实际差异：[待填：暴露出的短板或返工环节]", dict(size=9.5, color=INK))],
+            [("•  根因分析：[待填：化学反应经验 / 跨端对齐节奏等]", dict(size=9.5, color=GREY))],
+            [("", dict(size=6.0))],
+            [("问题 3｜[按需保留或直接整段删除]", dict(size=10.5, bold=True, color=NAVY))],
+            [("•  表现与根因：[待填]", dict(size=9.5, color=GREY))],
+        ]),
+        (6.84, "02", "改进措施 & 后续行动", BLUE, "FFFFFF", [
+            [("改进 1｜[对应问题 1 的具体行动与完成节点]", dict(size=10.5, bold=True, color=NAVY))],
+            [("•  具体动作：[待填：如何落地、排期到几月]", dict(size=9.5, color=INK))],
+            [("•  验收标准：[待填：以什么指标或交付物作为关闭标志]", dict(size=9.5, color=BLUE))],
+            [("", dict(size=6.0))],
+            [("改进 2｜[对应问题 2 的具体行动与方法调整]", dict(size=10.5, bold=True, color=NAVY))],
+            [("•  具体动作：[待填：工作习惯 / 领域知识补齐方式]", dict(size=9.5, color=INK))],
+            [("•  验收标准：[待填：可衡量的改进结果]", dict(size=9.5, color=BLUE))],
+            [("", dict(size=6.0))],
+            [("改进 3｜[按需保留或直接整段删除]", dict(size=10.5, bold=True, color=NAVY))],
+            [("•  动作与标志：[待填]", dict(size=9.5, color=GREY))],
+        ]),
+    ]
+
+    for cx, num, title, hdr_col, card_bg, paras in cols:
+        cw, ch = 5.92, 4.46
+        add_box(slide, cx, 1.62, cw, ch, fill=card_bg, line=BORDER, line_w=0.8, radius=0.025)
+        add_box(slide, cx + 0.08, 1.69, cw - 0.16, 0.44, fill=LIGHT, radius=0.08)
+        nb = add_box(slide, cx + 0.16, 1.77, 0.36, 0.28, fill=hdr_col, radius=0.16)
+        fill_tf(nb.text_frame, [[(num, dict(size=8.8, bold=True, color="FFFFFF"))]],
+                margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER)
+        add_textbox(slide, cx + 0.60, 1.71, cw - 0.76, 0.40,
+                    [[(title, dict(size=11.0, bold=True, color=NAVY))]],
+                    anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
+        add_textbox(slide, cx + 0.24, 2.26, cw - 0.48, ch - 0.80, paras,
+                    anchor=MSO_ANCHOR.TOP, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT,
+                    line_spacing=1.22, space_after=4)
+
+    out = ROOT / "08_问题与不足复盘.pptx"
+    prs.save(str(out))
+    print("saved", out)
+
+
+# ---------------------------------------------------------------- page 09 (可编辑填空框架)
+def build_09():
+    prs, slide = new_deck(page_num=9)
+    set_title(slide, "四、", "2027 年度工作规划")
+
+    BORDER = "CBD4E6"
+
+    # 结论条（可编辑占位）
+    bar = add_box(slide, 0.60, 1.02, 12.16, 0.42, fill=LIGHT, radius=0.14)
+    fill_tf(bar.text_frame, [[
+        ("[一句话总目标：2027 年度围绕逆合成工作流上线迭代与个人技术深化的核心主线]",
+         dict(size=10.3, bold=True, color=BLUE)),
+    ]], margins=(0.16, 0.03, 0.16, 0.03), align=PP_ALIGN.LEFT)
+
+    # 左宽栏（业务目标 62%）：1 个大文本框承载模板要求的 4 个维度（做什么 / 怎么实现 / 难度 / 成功率）
+    lx, lw, ch = 0.60, 7.56, 4.46
+    add_box(slide, lx, 1.62, lw, ch, fill="FFFFFF", line=BORDER, line_w=0.8, radius=0.025)
+    add_box(slide, lx + 0.08, 1.69, lw - 0.16, 0.44, fill=LIGHT, radius=0.08)
+    nb1 = add_box(slide, lx + 0.16, 1.77, 0.36, 0.28, fill=BLUE, radius=0.16)
+    fill_tf(nb1.text_frame, [[("01", dict(size=8.8, bold=True, color="FFFFFF"))]],
+            margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER)
+    add_textbox(slide, lx + 0.60, 1.71, 4.60, 0.40,
+                [[("业务目标（偏短期输出）", dict(size=11.0, bold=True, color=NAVY))]],
+                anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
+    add_textbox(slide, lx + 4.80, 1.73, 2.58, 0.36,
+                [[("做什么 · 怎么实现 · 难度 · 成功率", dict(size=8.2, color=GREY))]],
+                anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.RIGHT)
+
+    biz_paras = [
+        [("目标 1｜[待填重点项目，如：RetroReasoner 后训练与融合排序上线]", dict(size=10.5, bold=True, color=BLUE))],
+        [("•  做什么 & 怎么实现：[待填：具体任务拆分、阶段节点与技术路线]", dict(size=9.4, color=INK))],
+        [("•  预期难度 & 成功概率：[待填：中/高 · 约 XX% · 主要风险点与对策]", dict(size=9.4, color=GREY))],
+        [("", dict(size=5.0))],
+        [("目标 2｜[待填重点项目，如：逆合成 Agent / 分子生成深化探索]", dict(size=10.5, bold=True, color=BLUE))],
+        [("•  做什么 & 怎么实现：[待填：原型验证、评测基准闭环或新方向推进]", dict(size=9.4, color=INK))],
+        [("•  预期难度 & 成功概率：[待填：中/高 · 约 XX% · 关键前置条件]", dict(size=9.4, color=GREY))],
+        [("", dict(size=5.0))],
+        [("目标 3｜[待填常态工作，如：Benchmark 扩充与线上回归机制，或按需删除]", dict(size=10.5, bold=True, color=BLUE))],
+        [("•  做什么 & 预期成效：[待填]", dict(size=9.4, color=GREY))],
+    ]
+    add_textbox(slide, lx + 0.24, 2.24, lw - 0.48, ch - 0.76, biz_paras,
+                anchor=MSO_ANCHOR.TOP, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT,
+                line_spacing=1.20, space_after=3.5)
+
+    # 右窄栏（个人能力提升 38%）：1 个大文本框
+    rx, rw = 8.40, 4.36
+    add_box(slide, rx, 1.62, rw, ch, fill=LIGHT2, line=BORDER, line_w=0.8, radius=0.025)
+    add_box(slide, rx + 0.08, 1.69, rw - 0.16, 0.44, fill=LIGHT, radius=0.08)
+    nb2 = add_box(slide, rx + 0.16, 1.77, 0.36, 0.28, fill=NAVY, radius=0.16)
+    fill_tf(nb2.text_frame, [[("02", dict(size=8.8, bold=True, color="FFFFFF"))]],
+            margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER)
+    add_textbox(slide, rx + 0.60, 1.71, rw - 0.76, 0.40,
+                [[("能力提升（偏长期发展）", dict(size=11.0, bold=True, color=NAVY))]],
+                anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
+
+    cap_paras = [
+        [("方向 1｜[待填，如：领域知识深化]", dict(size=10.3, bold=True, color=NAVY))],
+        [("•  提升动作：[待填：电解液机理、实验可行性判断积累]", dict(size=9.3, color=INK))],
+        [("", dict(size=6.0))],
+        [("方向 2｜[待填，如：模型与 Agent 工程]", dict(size=10.3, bold=True, color=NAVY))],
+        [("•  提升动作：[待填：后训练 / RL 与复杂系统工程落地]", dict(size=9.3, color=INK))],
+        [("", dict(size=6.0))],
+        [("方向 3｜[待填，如：方法沉淀与影响力]", dict(size=10.3, bold=True, color=NAVY))],
+        [("•  提升动作：[待填：高质量报告、复用组件或专利产出]", dict(size=9.3, color=INK))],
+    ]
+    add_textbox(slide, rx + 0.24, 2.24, rw - 0.48, ch - 0.76, cap_paras,
+                anchor=MSO_ANCHOR.TOP, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT,
+                line_spacing=1.22, space_after=4)
+
+    out = ROOT / "09_2027年工作规划.pptx"
     prs.save(str(out))
     print("saved", out)
 
