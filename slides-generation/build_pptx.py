@@ -223,13 +223,14 @@ def set_title(slide, prefix, rest):
     style_run(r2, size=28, bold=True, color=BLUE, spc=100, kern=400)
 
 
-def new_deck(layout_name="标题与内容", page_num=1):
-    prs = Presentation(str(TEMPLATE))
-    sldIdLst = prs.slides._sldIdLst
-    for sldId in list(sldIdLst):
-        rId = sldId.get(qn("r:id"))
-        prs.part.drop_rel(rId)
-        sldIdLst.remove(sldId)
+def new_deck(layout_name="标题与内容", page_num=1, prs=None):
+    if prs is None:
+        prs = Presentation(str(TEMPLATE))
+        sldIdLst = prs.slides._sldIdLst
+        for sldId in list(sldIdLst):
+            rId = sldId.get(qn("r:id"))
+            prs.part.drop_rel(rId)
+            sldIdLst.remove(sldId)
     layout = next(l for l in prs.slide_layouts if l.name == layout_name)
     slide = prs.slides.add_slide(layout)
     for sh in list(slide.placeholders):
@@ -247,9 +248,16 @@ def new_deck(layout_name="标题与内容", page_num=1):
     return prs, slide
 
 
+def _finish_slide(prs, prs_in, filename):
+    if prs_in is None:
+        out = ROOT / filename
+        prs.save(str(out))
+        print("saved", out)
+
+
 # ---------------------------------------------------------------- page 01
-def build_01():
-    prs, slide = new_deck(page_num=1)
+def build_01(prs_in=None, page_num=1):
+    prs, slide = new_deck(page_num=page_num, prs=prs_in)
     set_title(slide, "二、", "核心工作与成果 – 平台总览")
 
     BORDER = "CBD4E6"
@@ -441,14 +449,12 @@ def build_01():
         ], anchor=MSO_ANCHOR.MIDDLE, margins=(0.13, 0.05, 0.12, 0.05),
            align=PP_ALIGN.LEFT, line_spacing=1.12, space_after=3)
 
-    out = ROOT / "01_平台总览.pptx"
-    prs.save(str(out))
-    print("saved", out)
+    _finish_slide(prs, prs_in, "01_平台总览.pptx")
 
 
 # ---------------------------------------------------------------- page 02
-def build_02():
-    prs, slide = new_deck(page_num=2)
+def build_02(prs_in=None, page_num=2):
+    prs, slide = new_deck(page_num=page_num, prs=prs_in)
     set_title(slide, "二、", "核心工作与成果 – 评测基准：设计与搭建")
 
     BORDER = "CBD4E6"
@@ -719,14 +725,12 @@ def build_02():
                 anchor=MSO_ANCHOR.TOP, margins=(0.02, 0.02, 0.02, 0.02),
                 align=PP_ALIGN.LEFT, line_spacing=1.10, space_after=2)
 
-    out = ROOT / "02_评测基准.pptx"
-    prs.save(str(out))
-    print("saved", out)
+    _finish_slide(prs, prs_in, "02_评测基准.pptx")
 
 
 # ---------------------------------------------------------------- page 03
-def build_03():
-    prs, slide = new_deck(page_num=3)
+def build_03(prs_in=None, page_num=3):
+    prs, slide = new_deck(page_num=page_num, prs=prs_in)
     set_title(slide, "二、", "核心工作与成果 – 模型评估与择优")
 
     BORDER = "CBD4E6"
@@ -980,14 +984,12 @@ def build_03():
         ], anchor=MSO_ANCHOR.MIDDLE, margins=(0.06, 0.02, 0.06, 0.02),
            align=PP_ALIGN.CENTER, line_spacing=1.05, space_after=1)
 
-    out = ROOT / "03_模型评估与择优.pptx"
-    prs.save(str(out))
-    print("saved", out)
+    _finish_slide(prs, prs_in, "03_模型评估与择优.pptx")
 
 
 # ---------------------------------------------------------------- page 04
-def build_04():
-    prs, slide = new_deck(page_num=4)
+def build_04(prs_in=None, page_num=4):
+    prs, slide = new_deck(page_num=page_num, prs=prs_in)
     set_title(slide, "二、", "核心工作与成果 – 平台模型：后训练与融合排序")
 
     BORDER = "CBD4E6"
@@ -1371,9 +1373,7 @@ def build_04():
          dict(size=7.2, bold=False, color=NAVY)),
     ]], margins=(0.12, 0.01, 0.08, 0.01), align=PP_ALIGN.LEFT)
 
-    out = ROOT / "04_后训练与融合排序.pptx"
-    prs.save(str(out))
-    print("saved", out)
+    _finish_slide(prs, prs_in, "04_后训练与融合排序.pptx")
 
 
 # ---------------------------------------------------------------- page 05
@@ -1403,8 +1403,8 @@ def add_svg(slide, svg_body: str, name: str, x: float, y: float, w: float, h: fl
     return slide.shapes.add_picture(path, Inches(x), Inches(y), Inches(w), Inches(h))
 
 
-def build_05():
-    prs, slide = new_deck(page_num=5)
+def build_05(prs_in=None, page_num=5):
+    prs, slide = new_deck(page_num=page_num, prs=prs_in)
     set_title(slide, "二、", "核心工作与成果 – 逆合成 Agent：从融合排序到自主规划")
 
     GREEN = "008A50"
@@ -1712,14 +1712,12 @@ def build_05():
         (" —— 多候选生成、验证选择与推理预算分配的乘积决定最终交付质量。", dict(size=8.0, bold=False, color=GREY)),
     ]], margins=(0.12, 0.01, 0.12, 0.01), align=PP_ALIGN.LEFT)
 
-    out = ROOT / "05_逆合成Agent.pptx"
-    prs.save(str(out))
-    print("saved", out)
+    _finish_slide(prs, prs_in, "05_逆合成Agent.pptx")
 
 
 # ---------------------------------------------------------------- page 06
-def build_06():
-    prs, slide = new_deck(page_num=6)
+def build_06(prs_in=None, page_num=6):
+    prs, slide = new_deck(page_num=page_num, prs=prs_in)
     set_title(slide, "二、", "核心工作与成果 – 能力提升")
 
     BORDER = "CBD4E6"
@@ -1890,14 +1888,12 @@ def build_06():
                         [[(pv, dict(size=8.2, bold=(pi == 2), color=NAVY if pi == 2 else INK))]],
                         anchor=MSO_ANCHOR.TOP, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT, line_spacing=1.08)
 
-    out = ROOT / "06_能力提升.pptx"
-    prs.save(str(out))
-    print("saved", out)
+    _finish_slide(prs, prs_in, "06_能力提升.pptx")
 
 
 # ---------------------------------------------------------------- page 07
-def build_07():
-    prs, slide = new_deck(page_num=7)
+def build_07(prs_in=None, page_num=7):
+    prs, slide = new_deck(page_num=page_num, prs=prs_in)
     set_title(slide, "二、", "核心工作与成果 – 知识沉淀、技术输出")
 
     BORDER = "CBD4E6"
@@ -1981,14 +1977,12 @@ def build_07():
                     [[(kdesc, dict(size=8.0, color=NAVY))]],
                     anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
 
-    out = ROOT / "07_知识沉淀与技术输出.pptx"
-    prs.save(str(out))
-    print("saved", out)
+    _finish_slide(prs, prs_in, "07_知识沉淀与技术输出.pptx")
 
 
 # ---------------------------------------------------------------- page 08 (可编辑填空框架)
-def build_08():
-    prs, slide = new_deck(page_num=8)
+def build_08(prs_in=None, page_num=8):
+    prs, slide = new_deck(page_num=page_num, prs=prs_in)
     set_title(slide, "三、", "问题 & 不足与复盘")
 
     BORDER = "CBD4E6"
@@ -2042,14 +2036,12 @@ def build_08():
                     anchor=MSO_ANCHOR.TOP, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT,
                     line_spacing=1.22, space_after=4)
 
-    out = ROOT / "08_问题与不足复盘.pptx"
-    prs.save(str(out))
-    print("saved", out)
+    _finish_slide(prs, prs_in, "08_问题与不足复盘.pptx")
 
 
 # ---------------------------------------------------------------- page 09 (可编辑填空框架)
-def build_09():
-    prs, slide = new_deck(page_num=9)
+def build_09(prs_in=None, page_num=9):
+    prs, slide = new_deck(page_num=page_num, prs=prs_in)
     set_title(slide, "四、", "2027 年度工作规划")
 
     BORDER = "CBD4E6"
@@ -2116,9 +2108,34 @@ def build_09():
                 anchor=MSO_ANCHOR.TOP, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT,
                 line_spacing=1.22, space_after=4)
 
-    out = ROOT / "09_2027年工作规划.pptx"
+    _finish_slide(prs, prs_in, "09_2027年工作规划.pptx")
+
+
+def build_all():
+    """合订版：保留模板封面/个人背景/目录/全年目标 + 01–09 页 + 模板结束页（共 14 页）"""
+    prs = Presentation(str(TEMPLATE))
+    sldIdLst = prs.slides._sldIdLst
+    all_ids = list(sldIdLst)
+
+    # 先追加 01–09 页（避免与模板 slide10.xml 命名冲突），再删模板 4..8 占位页
+    builders = [
+        build_01, build_02, build_03, build_04, build_05,
+        build_06, build_07, build_08, build_09,
+    ]
+    for idx, fn in enumerate(builders):
+        fn(prs_in=prs, page_num=5 + idx)
+
+    for sldId in all_ids[4:9]:
+        rId = sldId.get(qn("r:id"))
+        prs.part.drop_rel(rId)
+        sldIdLst.remove(sldId)
+    end_sldId = all_ids[9]
+    sldIdLst.remove(end_sldId)
+    sldIdLst.append(end_sldId)
+
+    out = ROOT / "2026年HKRI-AI年终述职_GenAI组_张昊明_合订版.pptx"
     prs.save(str(out))
-    print("saved", out)
+    print("saved", out, f"({len(prs.slides)} slides)")
 
 
 if __name__ == "__main__":
