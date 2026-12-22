@@ -2139,13 +2139,13 @@ def build_00(prs_in=None, page_num=4):
                 margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
     add_textbox(slide, 7.40, 0.75, 5.36, 0.22, [[
         ("● 已完成/已落地   ", dict(size=8.2, bold=True, color=GREEN)),
-        ("● 已出方案（待执行）   ", dict(size=8.2, bold=True, color=BLUE)),
+        ("● 进行中/已出方案   ", dict(size=8.2, bold=True, color=BLUE)),
         ("○ 后续展开/暂不考虑", dict(size=8.2, color=GREY)),
     ]], margins=(0, 0, 0, 0), align=PP_ALIGN.RIGHT)
 
     headers = ["工作模块", "KPI 结果考核 / 应知项", "重点工作考核（履责承诺）/ 应会项"]
     col_widths = [1.58, 4.90, 5.68]
-    row_heights = [0.34, 2.02, 0.88, 0.84]
+    row_heights = [0.34, 2.18, 0.86, 0.82]
 
     # 创建基础表格后进行精细分段落与边框/填充样式设定
     gf = slide.shapes.add_table(4, 3, Inches(0.60), Inches(1.02),
@@ -2203,8 +2203,9 @@ def build_00(prs_in=None, page_num=4):
                 [("[已完成] ", dict(size=7.9, bold=True, color=GREEN)),
                  ("② 开发融合排序引擎（来源 θ + 路线特征 φ + 原因掩码），已完成 Level 1–3 代码实现并支撑文献置顶与偏好校准。",
                   dict(size=7.9, color=GREEN_INK))],
-                [("[方案完成] ", dict(size=7.9, bold=True, color=BLUE)),
-                 ("③ 完成基于 LLM 的逆合成 Agent 架构与闭环验证方案设计，待工程落地。", dict(size=7.9, color=NAVY))],
+                [("[进行中] ", dict(size=7.9, bold=True, color=BLUE)),
+                 ("③ 设计并落地基于大语言模型的逆合成 Agent 方案：集成多逆合成模型、正反应验证工具及文献检索接口，实现合成路径自主规划、工具动态调用与迭代修正，推进端到端智能逆合成推理闭环（已完成架构设计与论文依据梳理）。",
+                  dict(size=7.9, color=NAVY))],
                 [("[已完成] ", dict(size=7.9, bold=True, color=GREEN)),
                  ("基准评测：建成零泄露数据集（Tier 1+2 166 唯一反应 + Tier 0 233 条）、benchmark_browser 阅读器与自动化回归流水线。",
                   dict(size=7.9, color=GREEN_INK))],
