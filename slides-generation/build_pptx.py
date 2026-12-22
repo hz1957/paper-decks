@@ -1953,13 +1953,25 @@ def build_07(prs_in=None, page_num=7):
         [("分享 · 数据 · 方案", dict(size=8.0, color=GREY))],
     ], margins=(0, 0, 0, 0), align=PP_ALIGN.RIGHT)
 
-    thumb_p1 = QA / "agent_pdf_p1.png"
-    if thumb_p1.exists():
-        add_box(slide, rx + 0.22, 2.16, rw - 0.44, 2.14, fill="FFFFFF", line=BORDER, line_w=0.8, radius=0.04)
-        slide.shapes.add_picture(str(thumb_p1), Inches(rx + 0.25), Inches(2.19), width=Inches(rw - 0.50))
-        add_textbox(slide, rx + 0.22, 4.34, rw - 0.44, 0.22,
-                    [[("《Agent 架构论文分享》封面（39 页 PDF）", dict(size=7.8, color=GREY))]],
-                    margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER)
+    # 右侧：错开的三层纸张叠放预览 (p23 Archon -> p4 LLM Monkeys -> p1 封面)
+    stack = [
+        ("agent_pdf_p23.png", rx + 0.94, 2.08, BORDER, 0.75),
+        ("agent_pdf_p4.png", rx + 0.56, 2.40, BORDER, 0.80),
+        ("agent_pdf_p1.png", rx + 0.18, 2.72, BLUE, 0.95),
+    ]
+    pw, ph = 2.94, 1.65
+    for fname, sx, sy, sline, slw in stack:
+        fpath = QA / fname
+        if fpath.exists():
+            # 轻量纸张边缘投影层
+            add_box(slide, sx + 0.04, sy + 0.04, pw, ph, fill="DCE3F2", shape=MSO_SHAPE.RECTANGLE, radius=None)
+            add_box(slide, sx, sy, pw, ph, fill="FFFFFF", line=sline, line_w=slw,
+                    shape=MSO_SHAPE.RECTANGLE, radius=None)
+            slide.shapes.add_picture(str(fpath), Inches(sx + 0.03), Inches(sy + 0.03), width=Inches(pw - 0.06))
+
+    add_textbox(slide, rx + 0.20, 4.44, rw - 0.40, 0.20,
+                [[("《Agent 架构论文分享》（共 39 页 PDF）", dict(size=7.8, color=GREY))]],
+                margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER)
 
     # 底部 3 条精简资产概览条
     summary_pills = [
@@ -1968,12 +1980,12 @@ def build_07(prs_in=None, page_num=7):
         ("2 份", "模型方案文档（后训练待执行 · 排序 L1–3）"),
     ]
     for si, (knum, kdesc) in enumerate(summary_pills):
-        sy = 4.68 + si * 0.42
-        add_box(slide, rx + 0.22, sy, rw - 0.44, 0.34, fill="FFFFFF", line=BORDER, line_w=0.5, radius=0.08)
-        kb = add_box(slide, rx + 0.29, sy + 0.05, 0.62, 0.24, fill=LIGHT, radius=0.14)
+        sy = 4.72 + si * 0.40
+        add_box(slide, rx + 0.22, sy, rw - 0.44, 0.33, fill="FFFFFF", line=BORDER, line_w=0.5, radius=0.08)
+        kb = add_box(slide, rx + 0.29, sy + 0.045, 0.62, 0.24, fill=LIGHT, radius=0.14)
         fill_tf(kb.text_frame, [[(knum, dict(size=7.8, bold=True, color=BLUE))]],
                 margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER)
-        add_textbox(slide, rx + 0.98, sy + 0.02, rw - 1.26, 0.30,
+        add_textbox(slide, rx + 0.98, sy + 0.015, rw - 1.26, 0.30,
                     [[(kdesc, dict(size=8.0, color=NAVY))]],
                     anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
 
@@ -2111,21 +2123,83 @@ def build_09(prs_in=None, page_num=9):
     _finish_slide(prs, prs_in, "09_2027年工作规划.pptx")
 
 
+def build_00(prs_in=None, page_num=4):
+    """一、试用期目标（直接呈现《员工试用期目标设定表格》内容，纯表格风格）"""
+    prs, slide = new_deck(page_num=page_num, prs=prs_in)
+    set_title(slide, "一、", "试用期目标")
+
+    add_textbox(slide, 0.60, 0.78, 12.16, 0.22,
+                [[("考核周期：2026.10.6 – 2027.4.6   ｜   岗位：高级 AI 工程师（HKRI-AI）   ｜   内容来源：《员工试用期目标设定表格》",
+                   dict(size=8.5, color=GREY))]],
+                margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
+
+    rows = [
+        ["工作模块", "KPI 结果考核 / 应知项", "重点工作考核（履责承诺）/ 应会项"],
+        [
+            "1. 电解液逆合成\n平台、评测基准与\n文献工作流",
+            "• 逆合成平台与规划：掌握 AiZynthFinder / RetroChimera / RetroReasoner 等逆合成与正反应模型原理、适用场景及优缺点；理解多维评估排序（排名融合、化学合理性、正反应验证、可合成性初筛）及 Agent 闭环（规划-执行-验证-反思）与 Tool Calling 协同逻辑。\n"
+            "• 评测基准与评估：熟悉期刊/专利/工业路线反应 SMILES 规范与条件字段，掌握基准清洗质检标准，掌握 Top-K 命中率、正反应回环准确率等多维评估及微调策略方法论。\n"
+            "• 文献工作流：理解面向实验合成步骤与后处理工艺（淬灭、萃取、干燥、蒸馏、纯化）的文献 RAG / Agentic RAG 设计方法。",
+            "• 逆合成平台与规划：① 完成 ≥3 种主流逆合成及正反应模型复现、内化测试与标准化 API 服务部署，针对电解液 OOD 问题开展领域适配（SFT/RL）；② 开发融合文献检索与多模型预测的排序引擎及可合成性初筛，结合用户反馈迭代排序与人类偏好微调并支持 Web 平台使用；③ 设计并落地 LLM 逆合成 Agent 方案，打通多模型、正反应验证与文献调用及迭代修正端到端闭环。\n"
+            "• 基准评测：① 构建并质检规模 ≥400 条反应的电解液基准数据集（覆盖期刊/专利/工业路线）及可视化前端；② 搭建自动化评测流水线实现常态化回归测试与量化追踪。\n"
+            "• 文献工作流：参与搭建文献 Agentic RAG 实验合成工作流，支持从路径规划到实验操作及后处理推荐。",
+        ],
+        [
+            "2. 电解液分子\n生成与多目标优化",
+            "• 掌握化学分子生成式表征（SMILES、SAFE 片段表示）及主流生成与优化范式（SAFE-GPT、MOLLEO、局部搜索、多目标进化优化）的核心机制。\n"
+            "• 掌握化学分子生成专有模型与 LLM 的领域微调（SFT/LoRA）及强化学习（GRPO/DPO）技术路线。",
+            "• 调研并跑通 ≥2 种分子生成与编辑模型及推理时扩展框架（如 MOLLEO、C-MORAL），完成面向电解液溶剂与添加剂的领域微调（SFT/LoRA）或强化学习（RL/GRPO）实验。\n"
+            "• 协同团队完成电解液体系分子生成与局部搜索验证，评估可合成性及目标性质，支撑候选分子推荐。",
+        ],
+        [
+            "3. 其他辅助工作",
+            "• 持续跟进大模型推理时扩展与 Agent 最新架构，合理迁移至落地项目并定期组会技术分享。\n"
+            "• 理解化学实验部门业务痛点，掌握将实验需求拆解为 AI 算法问题与工程方案的方法，沉淀跨学科协作经验。",
+            "• 在 ≥2 个团队相关项目中提供技术支持（代码迁移、重构、自动化评测开发等）。\n"
+            "• 与化学实验部门常态化对接，及时解决平台使用与研发中的具体问题，提升 AI 工具在干湿闭环场景中的落地价值。",
+        ],
+    ]
+
+    tbl = add_table(slide, 0.60, 1.04, [1.56, 4.92, 5.68], rows,
+                    [0.34, 1.56, 0.86, 0.80],
+                    font_size=8.1, header_size=9.0, highlight_rows=(),
+                    col_align=[PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT],
+                    body_bold_cols=(0,))
+    for ri in range(1, 4):
+        c0 = tbl.table.cell(ri, 0)
+        c0.vertical_anchor = MSO_ANCHOR.TOP
+        c0.margin_top = Inches(0.09)
+        for p in c0.text_frame.paragraphs:
+            for r in p.runs:
+                style_run(r, size=8.5, bold=True, color=NAVY)
+        for ci in (1, 2):
+            cell = tbl.table.cell(ri, ci)
+            cell.vertical_anchor = MSO_ANCHOR.TOP
+            cell.margin_top = Inches(0.08)
+            cell.margin_bottom = Inches(0.06)
+            for p in cell.text_frame.paragraphs:
+                p.line_spacing = 1.08
+                for r in p.runs:
+                    style_run(r, size=8.1, bold=False, color=INK)
+
+    _finish_slide(prs, prs_in, "00_试用期目标.pptx")
+
+
 def build_all():
-    """合订版：保留模板封面/个人背景/目录/全年目标 + 01–09 页 + 模板结束页（共 14 页）"""
+    """合订版：模板封面/个人背景/目录 + 00 试用期目标 + 01–09 页 + 模板结束页（共 14 页）"""
     prs = Presentation(str(TEMPLATE))
     sldIdLst = prs.slides._sldIdLst
     all_ids = list(sldIdLst)
 
-    # 先追加 01–09 页（避免与模板 slide10.xml 命名冲突），再删模板 4..8 占位页
+    # 先追加 00–09 页（避免与模板 slide10.xml 命名冲突），再删模板 3..8 占位页
     builders = [
-        build_01, build_02, build_03, build_04, build_05,
-        build_06, build_07, build_08, build_09,
+        build_00, build_01, build_02, build_03, build_04,
+        build_05, build_06, build_07, build_08, build_09,
     ]
     for idx, fn in enumerate(builders):
-        fn(prs_in=prs, page_num=5 + idx)
+        fn(prs_in=prs, page_num=4 + idx)
 
-    for sldId in all_ids[4:9]:
+    for sldId in all_ids[3:9]:
         rId = sldId.get(qn("r:id"))
         prs.part.drop_rel(rId)
         sldIdLst.remove(sldId)
