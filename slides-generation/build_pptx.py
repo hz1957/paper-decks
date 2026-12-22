@@ -463,7 +463,7 @@ def build_02(prs_in=None, page_num=2):
     # 结论条
     bar = add_box(slide, 0.60, 0.98, 12.16, 0.40, fill=LIGHT, radius=0.14)
     fill_tf(bar.text_frame, [
-        [("自建电解液零泄露 benchmark：Tier 1 + Tier 2 主体共 165 条目 / 168 金步 / 166 唯一反应；另设 ORD 校准集 Tier 0 共 233 条用于流程校准与 GTAR 参照。",
+        [("自建电解液零泄露 benchmark：困难与中等主体共 166 道唯一反应；另设简单校准集（ORD 公开库）233 条用于流程校准与 GTAR 参照。",
           dict(size=9.5, bold=True, color=BLUE))],
     ], margins=(0.14, 0.03, 0.14, 0.03), align=PP_ALIGN.LEFT, line_spacing=1.05)
 
@@ -515,7 +515,7 @@ def build_02(prs_in=None, page_num=2):
     principles = [
         ("彻底防泄露", "能力分只来自未见过新题"),
         ("强领域相关", "只收录电解液特征空间"),
-        ("难度分层", "A/B/C/D 四带防全员零分"),
+        ("难度分层", "难中易分级，体现区分度"),
         ("总量克制", "题精且有真实文献证据"),
     ]
     pw, pgx, ph, pgy = 2.31, 0.10, 0.41, 0.07
@@ -532,19 +532,19 @@ def build_02(prs_in=None, page_num=2):
         ], anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT, line_spacing=1.02)
 
     # ================= B: 数据构成可视分布图 (x=5.50, w=7.26) =================
-    sec_hdr(5.50, 1.48, 7.26, "02", "数据构成 · Tier 1 / Tier 2 / Tier 0", "零泄露主体 165 条目 / 168 金步 / 166 唯一反应")
+    sec_hdr(5.50, 1.48, 7.26, "02", "数据构成 · 困难 / 中等 / 简单", "零泄露主体 166 道唯一反应")
 
-    # 3 个可视条带：Tier 1 化学覆盖条 / Tier 2 化学覆盖条 / Tier 0 ORD 过滤链路条
-    # Row 1: Tier 1 (96步)
+    # 3 个可视条带：困难化学覆盖条 / 中等化学覆盖条 / 简单 ORD 过滤链路条
+    # Row 1: 困难 (96条)
     add_box(slide, 5.50, 1.78, 7.26, 0.54, fill=LIGHT2, line=BLUE, line_w=0.75, radius=0.08)
     add_textbox(slide, 5.58, 1.80, 1.88, 0.50, [
-        [("Tier 1 专家金标", dict(size=8.6, bold=True, color=BLUE))],
-        [("110 条目 · 96 金步 · 95 反应", dict(size=7.0, bold=True, color=NAVY))],
+        [("困难集 · 顶刊收集", dict(size=8.6, bold=True, color=BLUE))],
+        [("96 条反应（去重 95 题）", dict(size=7.0, bold=True, color=NAVY))],
     ], anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT, line_spacing=1.05)
     t1_tag = add_box(slide, 7.48, 1.85, 0.94, 0.40, fill=NAVY, radius=0.10)
     fill_tf(t1_tag.text_frame, [
-        [("C/D 带难题", dict(size=7.3, bold=True, color="FFFFFF"))],
-        [("顶刊归因盲测", dict(size=6.3, color="D6E8FF"))],
+        [("困难", dict(size=7.6, bold=True, color="FFFFFF"))],
+        [("顶刊前沿 · 盲测", dict(size=6.3, color="D6E8FF"))],
     ], anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER, line_spacing=1.0)
 
     t1_svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 44">
@@ -557,20 +557,20 @@ def build_02(prs_in=None, page_num=2):
       <text x="340" y="14.5" font-size="7.2" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Microsoft YaHei">多官能 19</text>
       <rect x="382" y="3" width="32" height="17" rx="3" fill="#A8BDF0"/>
       <text x="398" y="14.5" font-size="6.8" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Arial">B·Si 8</text>
-      <text x="2" y="35" font-size="7.3" fill="#595959" font-family="Microsoft YaHei">2024–2026 顶刊手工逐条核验 · 零泄露（另 23 步证据不足挂起）</text>
+      <text x="2" y="35" font-size="7.3" fill="#595959" font-family="Microsoft YaHei">2024–2026 顶刊手工逐条核验 · 零泄露</text>
     </svg>'''
     add_svg(slide, t1_svg, "p02_t1_bar", 8.50, 1.83, 4.16, 0.44, scale=280)
 
-    # Row 2: Tier 2 (72步)
+    # Row 2: 中等 (72条)
     add_box(slide, 5.50, 2.38, 7.26, 0.54, fill=LIGHT2, line=BORDER, line_w=0.75, radius=0.08)
     add_textbox(slide, 5.58, 2.40, 1.88, 0.50, [
-        [("Tier 2 时间外推", dict(size=8.6, bold=True, color=BLUE))],
-        [("66 条目 · 72 金步 · 71 反应", dict(size=7.0, bold=True, color=NAVY))],
+        [("中等集 · 时间外推", dict(size=8.6, bold=True, color=BLUE))],
+        [("72 条反应（去重 71 题）", dict(size=7.0, bold=True, color=NAVY))],
     ], anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT, line_spacing=1.05)
     t2_tag = add_box(slide, 7.48, 2.45, 0.94, 0.40, fill=BLUE, radius=0.10)
     fill_tf(t2_tag.text_frame, [
-        [("B 带主战场", dict(size=7.3, bold=True, color="FFFFFF"))],
-        [("判别梯度主力", dict(size=6.3, color="D6E8FF"))],
+        [("中等", dict(size=7.6, bold=True, color="FFFFFF"))],
+        [("文献 · 专利外推", dict(size=6.3, color="D6E8FF"))],
     ], anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER, line_spacing=1.0)
 
     t2_svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 44">
@@ -583,19 +583,19 @@ def build_02(prs_in=None, page_num=2):
       <text x="218" y="14.5" font-size="7.2" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Microsoft YaHei">离子液体 13</text>
       <rect x="257" y="3" width="157" height="17" rx="3" fill="#A8BDF0"/>
       <text x="335" y="14.5" font-size="7.1" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">溶剂6·盐5·碳酸酯5·腈1·其他11</text>
-      <text x="2" y="35" font-size="7.3" fill="#595959" font-family="Microsoft YaHei">2022+ 开放文献 + 2023+ 专利实施例 · 已知占 2/3、全新 ≤1/3</text>
+      <text x="2" y="35" font-size="7.3" fill="#595959" font-family="Microsoft YaHei">2022+ 开放文献 + 2023+ 专利实施例 · 零泄露</text>
     </svg>'''
     add_svg(slide, t2_svg, "p02_t2_bar", 8.50, 2.43, 4.16, 0.44, scale=280)
 
-    # Row 3: Tier 0 ORD 校准
+    # Row 3: 简单 ORD 校准
     add_box(slide, 5.50, 2.98, 7.26, 0.48, fill="FFFFFF", line=BORDER, line_w=0.7, radius=0.08)
     add_textbox(slide, 5.58, 3.00, 1.88, 0.44, [
-        [("Tier 0 ORD 校准", dict(size=8.6, bold=True, color=INK))],
-        [("233 条金标 · 1976–2016", dict(size=7.0, color=GREY))],
+        [("简单集 · ORD 校准", dict(size=8.6, bold=True, color=INK))],
+        [("233 条反应 · 1976–2016", dict(size=7.0, color=GREY))],
     ], anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT, line_spacing=1.05)
     t0_tag = add_box(slide, 7.48, 3.04, 0.94, 0.36, fill=LIGHT, line=BORDER, line_w=0.6, radius=0.10)
     fill_tf(t0_tag.text_frame, [
-        [("A 带流程校准", dict(size=7.2, bold=True, color=BLUE))],
+        [("简单 · 校准", dict(size=7.4, bold=True, color=BLUE))],
         [("不测泛化能力", dict(size=6.2, color=GREY))],
     ], anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER, line_spacing=1.0)
 
@@ -611,12 +611,12 @@ def build_02(prs_in=None, page_num=2):
       <path d="M 303 13.5 L 315 13.5" stroke="#0028AA" stroke-width="1.3"/>
       <rect x="316" y="4" width="96" height="19" rx="4" fill="#0028AA"/>
       <text x="364" y="16" font-size="7.2" font-weight="bold" fill="#FFFFFF" text-anchor="middle" font-family="Microsoft YaHei">硬校验 233 条</text>
-      <text x="2" y="34.5" font-size="7.1" fill="#595959" font-family="Microsoft YaHei">在公开训练语料内，专用于 A 带流程校准与 GTAR 大样本参照</text>
+      <text x="2" y="34.5" font-size="7.1" fill="#595959" font-family="Microsoft YaHei">在公开训练语料内，专用于流程校准与 GTAR 大样本参照</text>
     </svg>'''
     add_svg(slide, t0_svg, "p02_t0_pipe", 8.50, 3.02, 4.16, 0.40, scale=280)
 
     add_textbox(slide, 5.50, 3.50, 7.26, 0.18,
-                [[("注：唯一反应题为单步计分去重单位；Tier 1 + Tier 2 合并构成零泄露评测主体（165 条目 / 168 金步 / 166 唯一反应）。",
+                [[("注：唯一反应为单步计分去重单位；困难与中等集不含公开训练语料，合并构成 166 题零泄露主体。",
                    dict(size=7.2, color=GREY))]],
                 margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
 
@@ -661,7 +661,7 @@ def build_02(prs_in=None, page_num=2):
 
     add_arrow(slide, funnel_cx, 5.66, funnel_cx, 5.71, color=BLUE, width=1.1)
     fout = add_box(slide, funnel_cx - 1.48, 5.71, 2.96, 0.21, fill=BLUE, radius=0.18)
-    fill_tf(fout.text_frame, [[("✓ 入库零泄露金标主体 · 166 唯一反应题", dict(size=7.5, bold=True, color="FFFFFF"))]],
+    fill_tf(fout.text_frame, [[("✓ 入库零泄露主体 · 166 道唯一反应", dict(size=7.5, bold=True, color="FFFFFF"))]],
             margins=(0, 0, 0, 0), align=PP_ALIGN.CENTER)
 
     anti = add_box(slide, 0.60, 5.99, 6.80, 0.33, fill=LIGHT, line=BLUE, line_w=0.7, radius=0.08)
@@ -683,7 +683,7 @@ def build_02(prs_in=None, page_num=2):
         [("• 路线：", dict(size=7.2, bold=True, color=NAVY)),
          ("Solved Rate@k（文献与验证器分列）", dict(size=6.8, color=INK))],
         [("• 验证：", dict(size=7.2, bold=True, color=NAVY)),
-         ("GTAR ≥ 95%，A 带接近 100%", dict(size=6.8, color=INK))],
+         ("GTAR ≥ 95%，简单集接近 100%", dict(size=6.8, color=INK))],
         [("• 平台：", dict(size=7.2, bold=True, color=NAVY)),
          ("加权分 1.0/0.7/0.4/0.1（归因/RL）", dict(size=6.8, color=INK))],
     ], anchor=MSO_ANCHOR.MIDDLE, margins=(0.08, 0.04, 0.07, 0.04),
@@ -696,15 +696,15 @@ def build_02(prs_in=None, page_num=2):
                 margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
     disc_svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 46">
       <rect x="0" y="0" width="240" height="46" rx="5" fill="#F2F4FD"/>
-      <!-- 3 stepped bars for A / B / C bands -->
+      <!-- 3 stepped bars for Easy / Medium / Hard -->
       <rect x="8" y="8" width="18" height="24" rx="2" fill="#001964"/>
       <rect x="38" y="15" width="18" height="17" rx="2" fill="#0028AA"/>
-      <rect x="68" y="23" width="18" height="9" rx="2" fill="#8FA6DC"/>
-      <text x="17" y="42" font-size="6.5" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">A 达标</text>
-      <text x="47" y="42" font-size="6.5" font-weight="bold" fill="#0028AA" text-anchor="middle" font-family="Microsoft YaHei">B 梯度</text>
-      <text x="77" y="42" font-size="6.5" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">C 余量</text>
+      <rect x="68" y="19" width="18" height="13" rx="2" fill="#8FA6DC"/>
+      <text x="17" y="42" font-size="6.4" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">简单 达标</text>
+      <text x="47" y="42" font-size="6.4" font-weight="bold" fill="#0028AA" text-anchor="middle" font-family="Microsoft YaHei">中等 梯度</text>
+      <text x="77" y="42" font-size="6.4" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">困难 留余</text>
       <text x="98" y="16" font-size="7.0" fill="#001964" font-family="Microsoft YaHei">禁只报总平均</text>
-      <text x="98" y="28" font-size="7.0" fill="#595959" font-family="Microsoft YaHei">报「类别×难度带」矩阵</text>
+      <text x="98" y="28" font-size="7.0" fill="#595959" font-family="Microsoft YaHei">报「类别×难度」矩阵</text>
       <text x="98" y="40" font-size="7.0" font-weight="bold" fill="#0028AA" font-family="Microsoft YaHei">~50题盲测 Pass/Mod/Fail</text>
     </svg>'''
     add_svg(slide, disc_svg, "p02_disc", 7.66, 5.51, 2.40, 0.48, scale=280)
@@ -768,7 +768,7 @@ def build_03(prs_in=None, page_num=3):
                 margins=(0, 0, 0, 0), align=PP_ALIGN.RIGHT)
 
     tier_panels = [
-        ("Tier 0", "233 题 · 校准基准", "+9.0 pp", "+3.0 pp", [
+        ("简单集", "233 题 · 校准基准", "+9.0 pp", "+3.0 pp", [
             ("RetroChimera", 63.5, 73.0, False),
             ("RXNGraphormer", 57.1, 59.7, False),
             ("RetroReasoner", 52.8, 57.1, False),
@@ -776,7 +776,7 @@ def build_03(prs_in=None, page_num=3):
             ("AiZynthFinder", 27.9, 30.5, False),
             ("五模型并集", 72.5, 76.0, True),
         ]),
-        ("Tier 1", "96 题 · 顶刊难题", "+12.5 pp", "+14.6 pp", [
+        ("困难集", "96 题 · 顶刊收集", "+12.5 pp", "+14.6 pp", [
             ("RetroChimera", 50.0, 62.5, False),
             ("RXNGraphormer", 40.6, 44.8, False),
             ("RetroReasoner", 36.5, 44.8, False),
@@ -784,7 +784,7 @@ def build_03(prs_in=None, page_num=3):
             ("AiZynthFinder", 29.2, 37.5, False),
             ("五模型并集", 62.5, 77.1, True),
         ]),
-        ("Tier 2", "72 题 · 外推主战场", "+15.3 pp", "+12.5 pp", [
+        ("中等集", "72 题 · 文献/专利", "+15.3 pp", "+12.5 pp", [
             ("RetroChimera", 51.4, 66.7, False),
             ("RXNGraphormer", 22.2, 31.9, False),
             ("RetroReasoner", 26.4, 31.9, False),
@@ -850,10 +850,10 @@ def build_03(prs_in=None, page_num=3):
     add_textbox(slide, 8.34, 1.77, 2.75, 0.17,
                 [[("Greedy-5 逐路贪心叠加（hit@1 %）", dict(size=7.6, bold=True, color=BLUE))]],
                 margins=(0, 0, 0, 0), align=PP_ALIGN.LEFT)
-    add_textbox(slide, 10.65, 1.77, 2.02, 0.17,
-                [[("— ", dict(size=7.2, bold=True, color="6E8AC7")), ("T0  ", dict(size=6.6, color=GREY)),
-                  ("— ", dict(size=7.2, bold=True, color=BLUE)), ("T2  ", dict(size=6.6, color=GREY)),
-                  ("— ", dict(size=7.2, bold=True, color="00A5FF")), ("T1", dict(size=6.6, color=GREY))]],
+    add_textbox(slide, 10.45, 1.77, 2.22, 0.17,
+                [[("— ", dict(size=7.2, bold=True, color="6E8AC7")), ("简单  ", dict(size=6.6, color=GREY)),
+                  ("— ", dict(size=7.2, bold=True, color=BLUE)), ("中等  ", dict(size=6.6, color=GREY)),
+                  ("— ", dict(size=7.2, bold=True, color="00A5FF")), ("困难", dict(size=6.6, color=GREY))]],
                 margins=(0, 0, 0, 0), align=PP_ALIGN.RIGHT)
 
     # SVG 折线图 (viewBox 440 x 106, y范围 46%..76% -> y=82..12)
@@ -895,7 +895,7 @@ def build_03(prs_in=None, page_num=3):
       <text x="{gxs[4]+6}" y="{_gy(62.5)+3:.1f}" font-size="8.2" font-weight="bold" fill="#0077CC" text-anchor="start" font-family="Arial">62.5</text>
       <text x="{gxs[0]}" y="101" font-size="8.5" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">1路 Chimera</text>
       <text x="{gxs[1]}" y="101" font-size="8.5" font-weight="bold" fill="#0028AA" text-anchor="middle" font-family="Microsoft YaHei">2路 +Reasoner*</text>
-      <text x="{gxs[2]}" y="101" font-size="8.5" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">3路(T2饱和)</text>
+      <text x="{gxs[2]}" y="101" font-size="8.5" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">3路(中等饱和)</text>
       <text x="{gxs[3]}" y="101" font-size="8.5" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">4路</text>
       <text x="{gxs[4]}" y="101" font-size="8.5" font-weight="bold" fill="#001964" text-anchor="middle" font-family="Microsoft YaHei">5路(并集)</text>
     </svg>'''
@@ -939,7 +939,7 @@ def build_03(prs_in=None, page_num=3):
         ("召回主力 · RetroChimera", "多模型并行召回第一路",
          "三带 hit@1（50.0%–63.5%）与 hit@3 均居第一，独占 29 题次，作为主力引入。"),
         ("LLM 底座 · RetroReasoner", "领域后训练底座",
-         "Tier 1/2 贪心第 2 路首选（+8.3 / +12.5 pp），独占 13 题次，适合注入领域知识。"),
+         "中等/困难贪心第 2 路首选（+8.3 / +12.5 pp），独占 13 题次，适合注入领域知识。"),
         ("融合层 · 五模型并集 + 排序", "多源融合排序校准",
          "前 3 路即吃满主体增益，并集拉至 62.5%–72.5%，由融合排序模型负责排准。"),
     ]
@@ -1800,7 +1800,7 @@ def build_06(prs_in=None, page_num=6):
       <text x="44" y="121" font-size="6.9" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">小样本集</text>
       <path d="M 72 118 L 82 118" stroke="#5D76B8" stroke-width="1.3"/>
       <rect x="84" y="110" width="54" height="16" rx="3" fill="#F4F6FA"/>
-      <text x="111" y="121" font-size="6.9" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">回放+A/B/C</text>
+      <text x="111" y="121" font-size="6.9" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">回放+分级</text>
       <path d="M 140 118 L 150 118" stroke="#5D76B8" stroke-width="1.3"/>
       <rect x="152" y="110" width="40" height="16" rx="3" fill="#F4F6FA"/>
       <text x="172" y="121" font-size="6.9" fill="#595959" text-anchor="middle" font-family="Microsoft YaHei">红线停训</text>
@@ -1912,9 +1912,9 @@ def build_07(prs_in=None, page_num=7):
         ("01", "论文分享", "组会分享 · 39 页 PDF", (BLUE, "FFFFFF", None),
          "《Agent 架构论文分享》（39 页 PDF）：系统精读 Repeated Sampling、Compute-Optimal 与 Archon 三篇论文，梳理测试时计算扩展方法。"),
         ("02", "电解液 Benchmark", "已完成 · 可回归复用", (GREEN, "FFFFFF", None),
-         "零泄露数据集（Tier 1 金标 + Tier 2 外推共 166 唯一反应 + Tier 0 校准 233 条）、benchmark_browser.html 阅读器、自动化评测脚本与配套报告。"),
+         "零泄露数据集（困难与中等共 166 唯一反应 + 简单校准 233 条）、benchmark_browser.html 阅读器、自动化评测脚本与配套报告。"),
         ("03", "RetroReasoner 领域后训练", "方案完成 · 待执行", ("FFFFFF", BLUE, BLUE),
-         "沉淀《RetroReasoner 后训练方案》，完整设计小样本推理轨迹、Loss Mask、SMARTS 扩充、通用回放与 A–C 对照及淘汰红线，可随时启动实验。"),
+         "沉淀《RetroReasoner 后训练方案》，完整设计小样本推理轨迹、Loss Mask、SMARTS 扩充、通用回放与分层对照及淘汰红线，可随时启动实验。"),
         ("04", "排序模型偏好学习", "已实现 Level 1–3", (GREEN, "FFFFFF", None),
          "沉淀《逆合成排序模型方案》（线性打分、Pairwise 退火损失、原因标签梯度掩码），已完成 Level 1–3 代码实现并支撑文献置顶与偏好校准。"),
     ]
@@ -2207,7 +2207,7 @@ def build_00(prs_in=None, page_num=4):
                  ("③ 设计并落地基于大语言模型的逆合成 Agent 方案：集成多逆合成模型、正反应验证工具及文献检索接口，实现合成路径自主规划、工具动态调用与迭代修正，推进端到端智能逆合成推理闭环（已完成架构设计与论文依据梳理）。",
                   dict(size=7.9, color=NAVY))],
                 [("[已完成] ", dict(size=7.9, bold=True, color=GREEN)),
-                 ("基准评测：建成零泄露数据集（Tier 1+2 166 唯一反应 + Tier 0 233 条）、benchmark_browser 阅读器与自动化回归流水线。",
+                 ("基准评测：建成零泄露数据集（困难与中等共 166 唯一反应 + 简单校准 233 条）、benchmark_browser 阅读器与自动化回归流水线。",
                   dict(size=7.9, color=GREEN_INK))],
                 [("[未展开] ", dict(size=7.9, bold=True, color=GREY)),
                  ("文献工作流：文献 Agentic RAG 实验合成与后处理推荐工作流。", dict(size=7.9, color=GREY))],
