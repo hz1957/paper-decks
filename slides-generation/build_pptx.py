@@ -2281,6 +2281,23 @@ def build_all():
     sldIdLst = prs.slides._sldIdLst
     all_ids = list(sldIdLst)
 
+    # 填入第 2 页「关键职责」（版本 A）
+    resp_lines = [
+        ("1、", "负责电解液逆合成多模型评估择优、正向验证选型及融合排序引擎研发；"),
+        ("2、", "构建零泄露电解液逆合成评测基准与回归流水线，制定领域后训练方案；"),
+        ("3、", "探索自主规划逆合成 Agent 与分子生成方向，协同团队推进平台落地。"),
+    ]
+    for sh in prs.slides[1].shapes:
+        if sh.has_text_frame and "1、" in sh.text:
+            sh.height = Inches(2.25)
+            fill_tf(sh.text_frame, [
+                [(prefix, dict(size=13.5, bold=True, color=INK)),
+                 (body, dict(size=13.5, bold=False, color=INK))]
+                for prefix, body in resp_lines
+            ], anchor=MSO_ANCHOR.TOP, margins=(0.05, 0.04, 0.05, 0.04),
+               align=PP_ALIGN.LEFT, line_spacing=1.22, space_after=8)
+            break
+
     # 先追加 00–09 页（避免与模板 slide10.xml 命名冲突），再删模板 3..8 占位页
     builders = [
         build_00, build_01, build_02, build_03, build_04,
